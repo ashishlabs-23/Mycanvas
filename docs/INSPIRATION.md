@@ -91,3 +91,14 @@ Applied here:
 - Everything degrades: reduced motion or the pause toggle renders the static state (all content visible, rail at 100%), and the rail is hidden under 900px.
 
 Sources: Codrops, *Sticky Grid Scroll*; Codrops, scroll-driven animations collection; Motion (Framer) docs, `whileInView` + `staggerChildren`.
+
+## Hero — the portrait as a printed plate
+
+Reference: Sarthak Sharma's portfolio hero (centred duotone portrait, oversized serif name crossing the chest, two actions, thin meta rails at the corners). It works because the face is the anchor and the type is allowed to overlap it, which a left-aligned split layout can never do.
+
+How it is built here:
+
+- The supplied photo is a wide full-body shot, so the bust is cropped (head to chest), upscaled with Lanczos + unsharp mask, graded to a warm duotone between the page black and a cream highlight, and vignetted with a hard 24% edge feather so the plate has no visible rectangle.
+- A fine halftone screen (3px dot grid, multiply, 42% opacity) sits over it for the printed feel — the same trick hides the upscale.
+- The name moved to Instrument Serif at 15.5vw; the photo is centred behind it and the chest sinks into a gradient scrim so the type sits on darkness.
+- The scroll dissolve, pointer spotlight and reduced-motion calm state all still apply: the canvas samples the new plate through the same object-fit mapping.

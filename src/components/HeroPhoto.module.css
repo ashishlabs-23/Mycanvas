@@ -6,47 +6,59 @@
   background: var(--bg);
 }
 
+/* The bust is centred like a printed plate: black edges are the page itself,
+   so the figure melts into the background with no visible rectangle. */
 .photo,
 .color {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 23%;
-  width: 77%;
-  height: 100%;
+  left: 50%;
+  top: calc(var(--nav-h) + 1.25rem);
+  height: clamp(430px, 84%, 840px);
+  width: auto;
+  max-width: 92vw;
+  transform: translateX(-50%);
   object-fit: cover;
-  object-position: 50% 30%;
-  transform: scale(1.02);
-  transform-origin: 60% 40%;
   will-change: opacity;
+  -webkit-mask-image: radial-gradient(ellipse 46% 54% at 50% 42%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 54% at 50% 42%, #000 55%, transparent 100%);
 }
 
-/* The base photograph is graded down into the page palette. */
 .photo {
-  filter: grayscale(0.38) contrast(1.08) brightness(0.7) saturate(1.05);
+  filter: contrast(1.03) brightness(0.98);
   transition: opacity 160ms linear;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
 }
 
 /* A second copy at full colour, revealed only inside the cursor circle. */
 .color {
-  filter: contrast(1.02) brightness(0.95) saturate(1.12);
+  filter: saturate(1.08) brightness(0.9);
   opacity: 0.92;
   --mx: 50%;
-  --my: 40%;
-  -webkit-mask-image: radial-gradient(
-    22rem 22rem at var(--mx) var(--my),
-    #000 0%,
-    rgba(0, 0, 0, 0.75) 38%,
-    transparent 72%
-  );
-  mask-image: radial-gradient(
-    22rem 22rem at var(--mx) var(--my),
-    #000 0%,
-    rgba(0, 0, 0, 0.75) 38%,
-    transparent 72%
-  );
+  --my: 38%;
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 54% at 50% 42%, #000 55%, transparent 100%),
+    radial-gradient(20rem 20rem at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.7) 40%, transparent 74%);
+  mask-image:
+    radial-gradient(ellipse 46% 54% at 50% 42%, #000 55%, transparent 100%),
+    radial-gradient(20rem 20rem at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.7) 40%, transparent 74%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.dots {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--nav-h) + 1.25rem);
+  height: clamp(430px, 84%, 840px);
+  width: auto;
+  aspect-ratio: 760 / 1040;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background-image: radial-gradient(rgba(9, 10, 12, 0.75) 0.75px, transparent 0.95px);
+  background-size: 3px 3px;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+  -webkit-mask-image: radial-gradient(ellipse 46% 54% at 50% 42%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 54% at 50% 42%, #000 55%, transparent 100%);
 }
 
 .canvas {
@@ -58,68 +70,66 @@
   pointer-events: none;
 }
 
-/* Grading scrim: dark on the left for the headline, dark at the bottom for the
-   meta row, and a soft top edge so the nav never fights the sky. */
+/* Grading scrim: the chest sinks into shadow so the name sits on darkness. */
 .scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
     linear-gradient(
-      90deg,
-      var(--bg) 0%,
-      rgba(11, 13, 16, 0.94) 22%,
-      rgba(11, 13, 16, 0.72) 40%,
-      rgba(11, 13, 16, 0.24) 58%,
-      rgba(11, 13, 16, 0.05) 72%,
-      transparent 88%
+      180deg,
+      transparent 36%,
+      rgba(11, 13, 16, 0.3) 48%,
+      rgba(11, 13, 16, 0.9) 64%,
+      var(--bg) 78%
     ),
-    linear-gradient(0deg, var(--bg) 0%, rgba(11, 13, 16, 0.82) 14%, rgba(11, 13, 16, 0.25) 34%, transparent 52%),
-    linear-gradient(180deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.35) 12%, transparent 26%);
+    radial-gradient(120% 80% at 50% 30%, transparent 55%, rgba(11, 13, 16, 0.55) 100%);
 }
 
 .grain {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.045;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
-/* On phones the photograph becomes the top half of the hero and the type sits
-   on solid ground below it, so the name never fights the subject's face. */
 @media (max-width: 900px) {
-  .stage {
-    inset: 0 0 auto 0;
-    height: 62svh;
-  }
-
   .photo,
   .color {
-    left: 0;
-    width: 100%;
-    object-position: 58% 14%;
+    top: calc(var(--nav-h) + 2.25rem);
+    height: 62%;
   }
 
-  .photo {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .color {
-    opacity: 0.85;
-    -webkit-mask-image: radial-gradient(
-      16rem 16rem at var(--mx) var(--my),
-      #000 0%,
-      transparent 70%
-    );
-    mask-image: radial-gradient(16rem 16rem at var(--mx) var(--my), #000 0%, transparent 70%);
+  .dots {
+    top: calc(var(--nav-h) + 2.25rem);
+    height: 62%;
+    background-size: 2.5px 2.5px;
+    -webkit-mask-image: radial-gradient(ellipse 52% 60% at 50% 42%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 52% 60% at 50% 42%, #000 55%, transparent 100%);
   }
 
   .scrim {
     background:
-      linear-gradient(180deg, rgba(11, 13, 16, 0.85) 0%, transparent 22%),
-      linear-gradient(0deg, var(--bg) 0%, rgba(11, 13, 16, 0.92) 12%, rgba(11, 13, 16, 0.35) 32%, transparent 55%),
-      linear-gradient(90deg, rgba(11, 13, 16, 0.35), transparent 45%);
+      linear-gradient(
+        180deg,
+        transparent 38%,
+        rgba(11, 13, 16, 0.34) 52%,
+        rgba(11, 13, 16, 0.86) 66%,
+        var(--bg) 78%
+      ),
+      radial-gradient(130% 70% at 50% 26%, transparent 50%, rgba(11, 13, 16, 0.5) 100%);
+  }
+
+  .color {
+    opacity: 0.85;
+    -webkit-mask-image:
+      radial-gradient(ellipse 52% 60% at 50% 42%, #000 55%, transparent 100%),
+      radial-gradient(14rem 14rem at var(--mx) var(--my), #000 0%, transparent 72%);
+    mask-image:
+      radial-gradient(ellipse 52% 60% at 50% 42%, #000 55%, transparent 100%),
+      radial-gradient(14rem 14rem at var(--mx) var(--my), #000 0%, transparent 72%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 }

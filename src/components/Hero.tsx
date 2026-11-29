@@ -15,48 +15,64 @@ export function Hero() {
     reduceMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 28 },
+          initial: { opacity: 0, y: 26 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 1, delay, ease: EASE },
+          transition: { duration: 1.1, delay, ease: EASE },
         };
 
   return (
     <section id="top" className={styles.hero} aria-labelledby="hero-title">
       <HeroPhoto />
 
-      <div className={`container ${styles.top}`}>
-        <motion.p className={`eyebrow ${styles.eyebrow}`} {...rise(0.05)}>
-          Portfolio — 2026
-        </motion.p>
-        <motion.p className={styles.topMeta} {...rise(0.1)}>
-          B.Tech Computer Science <span aria-hidden="true">/</span> RNSIT{" "}
-          <span aria-hidden="true">/</span> Class of 2028
-        </motion.p>
-      </div>
+      <div className={`container ${styles.frame}`}>
+        <div className={styles.topRow}>
+          <motion.p className={styles.tag} {...rise(0.05)}>
+            <span className={styles.tagDot} aria-hidden="true" />
+            Computer science student
+          </motion.p>
+          <motion.p className={`${styles.tag} ${styles.tagRight}`} {...rise(0.1)}>
+            Karnataka, India <span aria-hidden="true">·</span> Class of 2028
+          </motion.p>
+        </div>
 
-      <div className={`container ${styles.content}`}>
-        <motion.h1 id="hero-title" className={styles.name} {...rise(0.16)}>
-          Ashish N<span className={styles.dot}>.</span>
-        </motion.h1>
+        <motion.div className={styles.side} {...rise(0.3)} aria-hidden="true">
+          <p className={styles.sideIndex}>
+            <span>01</span> / Presence
+          </p>
+          <p className={styles.sidePlus}>+</p>
+          <ul className={styles.sideList}>
+            <li>Engineering</li>
+            <li>Education</li>
+            <li>Curiosity</li>
+          </ul>
+        </motion.div>
 
-        <div className={styles.row}>
-          <motion.p className={styles.lead} {...rise(0.28)}>
+        <div className={styles.center}>
+          <motion.p className={styles.kicker} {...rise(0.16)}>
+            A human perspective on technology
+          </motion.p>
+
+          <motion.h1 id="hero-title" className={styles.name} {...rise(0.22)}>
+            Ashish N<span className={styles.dot}>.</span>
+          </motion.h1>
+
+          <motion.p className={styles.lead} {...rise(0.34)}>
             Computer Science student exploring ideas and building useful things.
           </motion.p>
 
-          <motion.div className={styles.actions} {...rise(0.34)}>
+          <motion.div className={styles.actions} {...rise(0.4)}>
             <a className="btn btnPrimary" href="#work">
               Explore my work
               <ArrowDown size={16} strokeWidth={1.9} aria-hidden="true" />
             </a>
             <a className="btn btnGhost" href="#contact">
-              Get in touch
+              Start a conversation
               <ArrowUpRight size={16} strokeWidth={1.9} aria-hidden="true" />
             </a>
           </motion.div>
         </div>
 
-        <motion.div className={styles.metaRow} {...rise(0.42)}>
+        <motion.div className={styles.bottomRow} {...rise(0.48)}>
           <div className={styles.socials}>
             <a href={site.github} target="_blank" rel="noreferrer noopener">
               <GitHubIcon size={15} />
@@ -70,8 +86,10 @@ export function Hero() {
 
           <a href="#about" className={styles.scroll}>
             <span className={styles.scrollLine} aria-hidden="true" />
-            Scroll to explore
+            Scroll to discover
           </a>
+
+          <p className={styles.since}>B.Tech CS · RNSIT · 2024—2028</p>
         </motion.div>
       </div>
     </section>

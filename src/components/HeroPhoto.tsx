@@ -22,8 +22,8 @@ const MAX_PARTICLES = 4600;
  *  a full-bleed dissolve well inside a 16ms frame. */
 const CANVAS_SCALE = 0.4;
 /** Matches object-position of the photograph. */
-const FOCUS_X = 0.62;
-const FOCUS_Y = 0.16;
+const FOCUS_X = 0.5;
+const FOCUS_Y = 0.5;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -408,22 +408,23 @@ export function HeroPhoto() {
       <img
         ref={imageRef}
         className={styles.photo}
-        src="/images/portrait.jpg"
+        src="/images/hero-bust.jpg"
         alt=""
-        width={720}
-        height={1280}
+        width={820}
+        height={1340}
         fetchPriority="high"
         decoding="async"
       />
       <img
         ref={colorRef}
         className={styles.color}
-        src="/images/portrait.jpg"
+        src="/images/hero-bust-color.jpg"
         alt=""
-        width={720}
-        height={1280}
+        width={820}
+        height={1340}
         decoding="async"
       />
+      <div className={styles.dots} />
       <canvas ref={canvasRef} className={styles.canvas} />
       <div className={styles.grain} />
       <div className={styles.scrim} />
