@@ -24,7 +24,7 @@ function Figure({ onReady }: { onReady: () => void }) {
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
   const narrow = height > width * 1.05;
-  const fit = narrow ? 0.66 : 1;
+  const fit = narrow ? 0.58 : 1;
   const reduceMotion = useMotionReduced();
   const pointer = useThree((state) => state.pointer);
 
