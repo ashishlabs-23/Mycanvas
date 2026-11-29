@@ -5,7 +5,7 @@ import { Mark } from "./Mark";
 import styles from "./Footer.module.css";
 
 export function Footer() {
-  const { paused, toggle } = useMotionPreference();
+  const { reduced, toggle, preference, systemReduced } = useMotionPreference();
 
   return (
     <footer className={styles.footer}>
@@ -23,14 +23,21 @@ export function Footer() {
             type="button"
             className={styles.motion}
             onClick={toggle}
-            aria-pressed={paused}
+            aria-pressed={reduced}
+            title={
+              reduced && systemReduced && preference === "auto"
+                ? "Your device asks for reduced motion. Turn it on to see the scroll effects."
+                : reduced
+                  ? "Play the scroll animations again"
+                  : "Stop the scroll animations"
+            }
           >
-            {paused ? (
+            {reduced ? (
               <Play size={12} strokeWidth={2} aria-hidden="true" />
             ) : (
               <Pause size={12} strokeWidth={2} aria-hidden="true" />
             )}
-            {paused ? "Motion paused" : "Pause motion"}
+            {reduced ? "Turn motion on" : "Pause motion"}
           </button>
           <p className={styles.copy}>© 2026 {site.name}. Built and maintained by me.</p>
           <a href="#top" className={styles.top}>

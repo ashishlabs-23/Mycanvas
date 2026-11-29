@@ -1,15 +1,15 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { site } from "../data/site";
 import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
-import { useMotionPaused } from "../context/MotionPreference";
+import { useMotionReduced } from "../context/MotionPreference";
 import { HeroPhoto } from "./HeroPhoto";
 import styles from "./Hero.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
-  const reduceMotion = useReducedMotion() || useMotionPaused();
+  const reduceMotion = useMotionReduced();
 
   const rise = (delay: number) =>
     reduceMotion

@@ -278,14 +278,16 @@ html[data-motion="paused"] *::after {
   transition-duration: 0.01ms !important;
 }
 
+/* Calm mode follows the visitor's choice, not only the system setting:
+   html[data-motion="active"] means they asked for motion on. */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-motion="active"]) {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion="active"]) *,
+  html:not([data-motion="active"]) *::before,
+  html:not([data-motion="active"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

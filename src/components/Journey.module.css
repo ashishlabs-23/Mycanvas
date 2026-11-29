@@ -258,7 +258,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item[data-current] .node::after {
+  html:not([data-motion="active"]) .item[data-current] .node::after {
     animation: none;
     opacity: 0;
   }

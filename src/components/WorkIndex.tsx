@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { ArrowDownRight } from "lucide-react";
 import type { Project } from "../data/projects";
 import { ProjectVisual } from "./ProjectVisual";
+import { useMotionReduced } from "../context/MotionPreference";
 import styles from "./WorkIndex.module.css";
 
 interface WorkIndexProps {
@@ -16,7 +17,7 @@ interface WorkIndexProps {
  */
 export function WorkIndex({ projects }: WorkIndexProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMotionReduced();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const x = useSpring(pointerX, { stiffness: 260, damping: 28, mass: 0.55 });

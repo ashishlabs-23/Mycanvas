@@ -54,7 +54,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live .dot {
+  html:not([data-motion="active"]) .live .dot {
     animation: none;
   }
 }

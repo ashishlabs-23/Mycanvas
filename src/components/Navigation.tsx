@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
-  useReducedMotion,
   useScroll,
   useSpring,
 } from "motion/react";
@@ -10,7 +9,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navItems, site } from "../data/site";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { Mark } from "./Mark";
-import { useMotionPaused } from "../context/MotionPreference";
+import { useMotionReduced } from "../context/MotionPreference";
 import styles from "./Navigation.module.css";
 
 const sectionIds = navItems.map((item) => item.id);
@@ -19,7 +18,7 @@ export function Navigation() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const active = useActiveSection(sectionIds);
-  const reduceMotion = useReducedMotion() || useMotionPaused();
+  const reduceMotion = useMotionReduced();
 
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);

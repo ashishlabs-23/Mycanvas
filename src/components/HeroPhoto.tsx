@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "motion/react";
-import { useMotionPaused } from "../context/MotionPreference";
+import { useMotionReduced } from "../context/MotionPreference";
 import styles from "./HeroPhoto.module.css";
 
 interface Particle {
@@ -78,9 +77,8 @@ export function HeroPhoto() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const colorRef = useRef<HTMLImageElement>(null);
-  const reduceMotion = useReducedMotion();
-  const paused = useMotionPaused();
-  const still = Boolean(reduceMotion) || paused;
+  const reduceMotion = useMotionReduced();
+  const still = Boolean(reduceMotion);
 
   // Spotlight: written straight to CSS variables, so the pointer never
   // triggers a React render.

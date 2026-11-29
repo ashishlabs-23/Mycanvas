@@ -2,13 +2,12 @@ import { useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useSpring,
 } from "motion/react";
 import type { Variants } from "motion/react";
 import { milestones } from "../data/journey";
-import { useMotionPaused } from "../context/MotionPreference";
+import { useMotionReduced } from "../context/MotionPreference";
 import styles from "./Journey.module.css";
 
 const total = milestones.length;
@@ -42,7 +41,7 @@ const childVariants: Variants = {
 
 export function Journey() {
   const listRef = useRef<HTMLOListElement>(null);
-  const reduceMotion = useReducedMotion() || useMotionPaused();
+  const reduceMotion = useMotionReduced();
   const [index, setIndex] = useState(0);
 
   const { scrollYProgress } = useScroll({
@@ -96,7 +95,7 @@ export function Journey() {
                 <div className={styles.bar}>
                   <motion.span
                     className={styles.barFill}
-                    style={{ scaleX: reduceMotion ? 1 : progress }}
+                    style={{ scaleX: reduceMotion ? scrollYProgress : progress }}
                   />
                 </div>
                 <motion.p
@@ -116,7 +115,7 @@ export function Journey() {
             <li className={styles.railLine} aria-hidden="true">
               <motion.span
                 className={styles.railFill}
-                style={{ scaleY: reduceMotion ? 1 : progress }}
+                style={{ scaleY: reduceMotion ? scrollYProgress : progress }}
               />
             </li>
 

@@ -1,6 +1,6 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { useMotionPaused } from "../context/MotionPreference";
+import { useMotionReduced } from "../context/MotionPreference";
 
 interface RevealProps {
   children: ReactNode;
@@ -14,7 +14,7 @@ interface RevealProps {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Reveal({ children, delay = 0, className, distance = 26 }: RevealProps) {
-  const reduceMotion = useReducedMotion() || useMotionPaused();
+  const reduceMotion = useMotionReduced();
 
   if (reduceMotion) {
     return <div className={className}>{children}</div>;
