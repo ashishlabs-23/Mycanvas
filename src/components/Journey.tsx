@@ -1,10 +1,5 @@
-import { useRef, useState } from "react";
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useSpring,
-} from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useSpring } from "motion/react";
 import type { Variants } from "motion/react";
 import { milestones } from "../data/journey";
 import { useMotionReduced } from "../context/MotionPreference";
@@ -41,6 +36,7 @@ const childVariants: Variants = {
 
 export function Journey() {
   const listRef = useRef<HTMLOListElement>(null);
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const reduceMotion = useMotionReduced();
   const [index, setIndex] = useState(0);
 
@@ -54,10 +50,41 @@ export function Journey() {
     restDelta: 0.001,
   });
 
-  useMotionValueEvent(scrollYProgress, "change", (value) => {
-    const next = Math.min(total - 1, Math.max(0, Math.round(value * (total - 1))));
-    setIndex((current) => (current === next ? current : next));
-  });
+  /*
+   * The counter follows the entry that is actually being read, not a share of
+   * the list's height: the last entry whose head has crossed the reading line
+   * (42% down the viewport) is the current one. Entries differ in length, so a
+   * percentage mapping drifts out of step with the description beside it.
+   */
+  useEffect(() => {
+    let frame = 0;
+
+    const measure = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.42;
+      let next = 0;
+      itemRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= line) next = i;
+      });
+      setIndex((current) => (current === next ? current : next));
+    };
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   const current = milestones[index];
 
@@ -122,6 +149,9 @@ export function Journey() {
             {milestones.map((milestone, i) => (
               <li
                 key={milestone.id}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
                 className={[styles.item, milestone.open ? styles.open : ""]
                   .filter(Boolean)
                   .join(" ")}

@@ -1,9 +1,14 @@
 """Regenerate the point-cloud source.
 
-The first cut-out kept a feathered halo of riverbank around the head, which read
-as a grey box behind him. This traces the figure itself — hair, jaw, neck,
-shoulders, torso — feathers that silhouette by 30 px, then shapes the exposure so
-the face sits open and bright while the tee falls back into grain.
+Three things have to be true for the portrait to sit in the page rather than on
+top of it:
+
+1. the silhouette has to hug the head — the earlier trace ran inside the hair on
+   the left, which cut the side of the face away;
+2. the riverbank showing between the head and the left arm has to be knocked out;
+3. every edge has to reach zero before the image border, so there is no frame.
+
+A radial falloff centred on the head does 2 and 3 at once.
 """
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -16,17 +21,16 @@ W, H = im.size
 
 # --- silhouette of the figure, clockwise from the left of the hair -------------
 SIL = [
-    (296, 196), (300, 150), (312, 106), (336, 78), (372, 64), (410, 66),
-    (440, 86), (456, 122), (458, 172), (452, 214), (462, 256), (478, 300),
-    (486, 344), (502, 382), (548, 408), (620, 446), (690, 500), (726, 600),
-    (736, 760), (730, 960), (716, 1100), (700, 1218), (150, 1218), (160, 1040),
-    (180, 900), (200, 760), (222, 640), (246, 560), (262, 500), (276, 440),
-    (282, 384), (288, 320), (292, 258),
+    (268, 250), (272, 180), (282, 120), (300, 82), (330, 52), (368, 36),
+    (408, 38), (440, 58), (458, 92), (464, 140), (462, 190), (456, 236),
+    (466, 272), (482, 306), (492, 344), (512, 378), (560, 404), (640, 440),
+    (720, 486), (760, 560), (760, 1218), (120, 1218), (140, 900), (170, 720),
+    (200, 600), (230, 520), (256, 460), (268, 400), (272, 330),
 ]
 
 mask = Image.new("L", (W, H), 0)
 ImageDraw.Draw(mask).polygon(SIL, fill=255)
-mask = mask.filter(ImageFilter.GaussianBlur(26))
+mask = mask.filter(ImageFilter.GaussianBlur(22))
 m = np.asarray(mask).astype(np.float32) / 255.0
 
 a = np.asarray(im).astype(np.float32) / 255.0
@@ -40,6 +44,10 @@ def smooth(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
+# radial falloff: 1 at the head, 0 before any border is reached
+d = np.sqrt(((nx - 0.560) / 0.44) ** 2 + ((ny - 0.270) / 0.54) ** 2)
+vignette = 1.0 - smooth(0.46, 0.98, d)
+
 # head window: open the face up, leave the tee alone
 d_head = np.sqrt(((nx - 0.560) / 0.21) ** 2 + ((ny - 0.230) / 0.235) ** 2)
 head = 1.0 - smooth(0.50, 1.10, d_head)
@@ -50,7 +58,9 @@ vert = 1.0 - smooth(0.34, 0.66, ny)
 v = np.clip((a ** 0.95 - 0.01) * 1.08, 0, 1)
 body = 0.11 + 0.22 * vert
 exposure = (1.0 + 0.62 * head) * (body + head * (1.0 - body))
-out = np.clip(v * exposure[..., None] * m[..., None], 0, 1)
+
+cover = m * vignette
+out = np.clip(v * exposure[..., None] * cover[..., None], 0, 1)
 
 img = Image.fromarray((out * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.4))
 img.save(OUT, quality=93)
