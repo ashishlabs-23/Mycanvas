@@ -1,0 +1,310 @@
+/* ---------- Year ruler ---------- */
+.ruler {
+  margin: clamp(2rem, 4vw, 3.5rem) 0 clamp(2rem, 4vw, 3rem);
+}
+
+.rulerLabels {
+  display: flex;
+  margin-bottom: 3.6rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.puLabel {
+  flex: 0 0 33.33%;
+  padding-right: 1rem;
+}
+
+.degreeLabel {
+  flex: 1;
+  color: var(--text-muted);
+}
+
+.rulerTrack {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+}
+
+.rulerPu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 33.33%;
+  height: 1px;
+  background: rgba(243, 240, 233, 0.24);
+}
+
+.rulerFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  left: 33.33%;
+  width: 48.4%;
+  background: linear-gradient(90deg, rgba(214, 165, 106, 0.2), var(--accent));
+}
+
+.rulerNow {
+  position: absolute;
+  left: 81.7%;
+  top: -0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.nowDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px rgba(214, 165, 106, 0.16);
+  transform: translateX(-50%);
+}
+
+.nowLabel {
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+  transform: translate(-50%, -3.1rem);
+}
+
+@media (max-width: 700px) {
+  .rulerLabels {
+    display: none;
+  }
+
+  .rulerTrack {
+    margin-top: 3.25rem;
+  }
+
+  /* Keep the "now" label inside the viewport instead of centring it on a
+     marker that sits close to the right edge. */
+  .nowLabel {
+    transform: translate(-100%, -3.1rem);
+  }
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.9rem;
+}
+
+.tick {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.tickMark {
+  width: 1px;
+  height: 10px;
+  background: var(--line);
+}
+
+.tick:first-child {
+  color: var(--text-muted);
+}
+
+.tick:last-child {
+  color: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* ---------- Degree card ---------- */
+.degree {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(600px 300px at 100% 0%, rgba(214, 165, 106, 0.07), transparent 70%),
+    linear-gradient(180deg, rgba(20, 24, 30, 0.95), rgba(14, 17, 21, 0.9));
+  overflow: hidden;
+}
+
+.cardEyebrow {
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+}
+
+.degreeTitle {
+  font-size: var(--step-3);
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+  margin-bottom: 0.65rem;
+}
+
+.school {
+  font-size: var(--step-1);
+  color: var(--text-muted);
+}
+
+.degreeNote {
+  margin-top: 1.5rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--accent-dim);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--text-dim);
+  max-width: 40ch;
+}
+
+.stats {
+  display: grid;
+  gap: 0;
+  margin-top: auto;
+  padding-top: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.stat:last-child {
+  border-bottom: none;
+}
+
+.stat dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.stat dd {
+  font-size: 0.875rem;
+  color: var(--text);
+  text-align: right;
+}
+
+.ghostYear {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -2.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 16vw, 12rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(214, 165, 106, 0.1);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Ledger ---------- */
+.ledger {
+  height: 100%;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: rgba(20, 24, 30, 0.35);
+}
+
+.ledgerLabel {
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ledgerList {
+  display: flex;
+  flex-direction: column;
+}
+
+.ledgerItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.ledgerCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.itemTitle {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.itemDesc {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 42ch;
+}
+
+.tagDone,
+.tagPending {
+  flex-shrink: 0;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-top: 0.15rem;
+}
+
+.tagDone {
+  color: var(--sage);
+  border: 1px solid rgba(156, 184, 169, 0.25);
+  background: rgba(156, 184, 169, 0.07);
+}
+
+.tagPending {
+  color: var(--text-dim);
+  border: 1px dashed rgba(243, 240, 233, 0.18);
+}
+
+.ledgerNote {
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,125 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.photo,
+.color {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 23%;
+  width: 77%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: scale(1.02);
+  transform-origin: 60% 40%;
+  will-change: opacity;
+}
+
+/* The base photograph is graded down into the page palette. */
+.photo {
+  filter: grayscale(0.38) contrast(1.08) brightness(0.7) saturate(1.05);
+  transition: opacity 160ms linear;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
+}
+
+/* A second copy at full colour, revealed only inside the cursor circle. */
+.color {
+  filter: contrast(1.02) brightness(0.95) saturate(1.12);
+  opacity: 0.92;
+  --mx: 50%;
+  --my: 40%;
+  -webkit-mask-image: radial-gradient(
+    22rem 22rem at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.75) 38%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    22rem 22rem at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.75) 38%,
+    transparent 72%
+  );
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Grading scrim: dark on the left for the headline, dark at the bottom for the
+   meta row, and a soft top edge so the nav never fights the sky. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      var(--bg) 0%,
+      rgba(11, 13, 16, 0.94) 22%,
+      rgba(11, 13, 16, 0.72) 40%,
+      rgba(11, 13, 16, 0.24) 58%,
+      rgba(11, 13, 16, 0.05) 72%,
+      transparent 88%
+    ),
+    linear-gradient(0deg, var(--bg) 0%, rgba(11, 13, 16, 0.82) 14%, rgba(11, 13, 16, 0.25) 34%, transparent 52%),
+    linear-gradient(180deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.35) 12%, transparent 26%);
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* On phones the photograph becomes the top half of the hero and the type sits
+   on solid ground below it, so the name never fights the subject's face. */
+@media (max-width: 900px) {
+  .stage {
+    inset: 0 0 auto 0;
+    height: 62svh;
+  }
+
+  .photo,
+  .color {
+    left: 0;
+    width: 100%;
+    object-position: 58% 14%;
+  }
+
+  .photo {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .color {
+    opacity: 0.85;
+    -webkit-mask-image: radial-gradient(
+      16rem 16rem at var(--mx) var(--my),
+      #000 0%,
+      transparent 70%
+    );
+    mask-image: radial-gradient(16rem 16rem at var(--mx) var(--my), #000 0%, transparent 70%);
+  }
+
+  .scrim {
+    background:
+      linear-gradient(180deg, rgba(11, 13, 16, 0.85) 0%, transparent 22%),
+      linear-gradient(0deg, var(--bg) 0%, rgba(11, 13, 16, 0.92) 12%, rgba(11, 13, 16, 0.35) 32%, transparent 55%),
+      linear-gradient(90deg, rgba(11, 13, 16, 0.35), transparent 45%);
+  }
+}

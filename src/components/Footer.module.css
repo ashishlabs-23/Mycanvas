@@ -1,0 +1,113 @@
+.footer {
+  border-top: 1px solid var(--line-soft);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.brandBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  align-self: flex-start;
+}
+
+.mark {
+  color: var(--accent);
+}
+
+.line {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  letter-spacing: -0.025em;
+  color: var(--text);
+  opacity: 0.9;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.copy {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  transition: color var(--dur) var(--ease-out);
+}
+
+.top:hover {
+  color: var(--accent);
+}
+
+@media (min-width: 780px) {
+  .inner {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .motion {
+    align-self: flex-end;
+  }
+
+  .meta {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
+.motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition:
+    color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+
+.motion:hover {
+  color: var(--accent);
+  border-color: var(--accent-line, rgba(214, 165, 106, 0.35));
+}
+
+.motion[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: rgba(214, 165, 106, 0.35);
+}

@@ -1,0 +1,265 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+
+.rail {
+  position: relative;
+  align-self: stretch;
+}
+
+.sticky {
+  position: sticky;
+  top: calc(var(--nav-h) + 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: 2rem;
+}
+
+.title {
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  max-width: 12ch;
+}
+
+.lede {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 34ch;
+}
+
+.readout {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 22rem;
+}
+
+.counter {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.counterNow {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 4.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--text);
+}
+
+.counterTotal {
+  font-size: 0.875rem;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.bar {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.barFill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.currentMarker {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ---------- Milestones ---------- */
+.list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+}
+
+/* The rule itself fills in as the milestones pass, like a drawn line. */
+.railLine {
+  position: absolute;
+  list-style: none;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--accent);
+  transform-origin: top center;
+}
+
+.itemInner {
+  will-change: transform, opacity;
+}
+
+.item {
+  position: relative;
+  padding: clamp(1.75rem, 3.5vw, 3rem) 0 clamp(1.75rem, 3.5vw, 3rem) clamp(1.75rem, 4vw, 3.25rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.itemHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.marker {
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: color 0.4s var(--ease-out);
+}
+
+.node {
+  position: absolute;
+  left: calc(-1 * clamp(1.75rem, 4vw, 3.25rem) - 4px);
+  top: 50%;
+  margin-top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line-strong, rgba(243, 240, 233, 0.24));
+  transition:
+    background 0.4s var(--ease-out),
+    border-color 0.4s var(--ease-out);
+}
+
+.item[data-current] .node {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* A ring leaves the node each time it becomes the current chapter. */
+.item[data-current] .node::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 165, 106, 0.55);
+  animation: nodePulse 2.2s var(--ease-out) infinite;
+}
+
+@keyframes nodePulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.item[data-current] .marker {
+  color: var(--accent);
+}
+
+.itemTitle {
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  margin-bottom: 0.7rem;
+}
+
+.body {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  max-width: 62ch;
+}
+
+.open .itemTitle {
+  color: var(--accent);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.tags li {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-dim);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .sticky {
+    position: static;
+    padding-bottom: 0;
+  }
+
+  .readout {
+    margin-top: 0.25rem;
+  }
+
+  .list {
+    border-left: none;
+  }
+
+  .railLine {
+    display: none;
+  }
+
+  .item {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .node {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item[data-current] .node::after {
+    animation: none;
+    opacity: 0;
+  }
+}

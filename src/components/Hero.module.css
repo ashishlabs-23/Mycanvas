@@ -1,0 +1,176 @@
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: calc(var(--nav-h) + clamp(1rem, 3vh, 2rem));
+  padding-bottom: clamp(1.25rem, 3vh, 2.25rem);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0;
+}
+
+.topMeta {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: right;
+}
+
+.topMeta span {
+  color: rgba(243, 240, 233, 0.25);
+  padding-inline: 0.35rem;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.1rem, 2.2vw, 1.75rem);
+}
+
+/* The name is the hero: oversized, bottom-anchored, overlapping the photograph. */
+.name {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 12.4vw, 12rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+  color: var(--text);
+  margin: 0 0 -0.06em;
+  text-wrap: nowrap;
+}
+
+.dot {
+  color: var(--accent);
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding-top: clamp(1rem, 2vw, 1.5rem);
+  border-top: 1px solid rgba(243, 240, 233, 0.16);
+}
+
+.lead {
+  max-width: 30ch;
+  font-size: clamp(1rem, 1.25vw, 1.1875rem);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  transition: color var(--dur) var(--ease-out);
+}
+
+.socials a:hover {
+  color: var(--accent);
+}
+
+.scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: color var(--dur) var(--ease-out);
+}
+
+.scroll:hover {
+  color: var(--accent);
+}
+
+.scrollLine {
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    /* Clear the photograph that occupies the top of the screen. */
+    padding-top: calc(62svh - 3.5rem);
+    min-height: auto;
+    padding-bottom: 2rem;
+  }
+
+  .top {
+    display: none;
+  }
+
+  .name {
+    font-size: clamp(3.25rem, 17vw, 6rem);
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions > a {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .metaRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}

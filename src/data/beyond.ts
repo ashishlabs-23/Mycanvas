@@ -1,0 +1,35 @@
+export type BeyondIcon = "dance" | "cricket" | "badminton" | "drawing" | "mathematics";
+
+export interface BeyondItem {
+  id: BeyondIcon;
+  title: string;
+  body: string;
+}
+
+export const beyondCode: BeyondItem[] = [
+  {
+    id: "dance",
+    title: "Dance",
+    body: "Western / free-style dance, learned through classes at a dedicated academy. I took part in around five or six competitions — participation, and the certificates that came with it, is what I can claim. It stopped during the PU years, when hostel life took over the schedule.",
+  },
+  {
+    id: "cricket",
+    title: "Cricket",
+    body: "Evenings at the ground near school with friends, and much of my free time spent there. Still the easiest way to lose track of an afternoon.",
+  },
+  {
+    id: "badminton",
+    title: "Badminton",
+    body: "Started during the two PU years in the hostel, when the routine left room for very little else. It is the activity from that time that stayed.",
+  },
+  {
+    id: "drawing",
+    title: "Drawing",
+    body: "Where I learned to slow down and look properly at things. School notebooks were never entirely safe.",
+  },
+  {
+    id: "mathematics",
+    title: "Mathematics",
+    body: "My favourite subject at school. The habit of working a problem until it makes sense stayed with me and shows up in how I approach code.",
+  },
+];

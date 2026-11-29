@@ -1,0 +1,44 @@
+import { ArrowUp, Pause, Play } from "lucide-react";
+import { site } from "../data/site";
+import { useMotionPreference } from "../context/MotionPreference";
+import { Mark } from "./Mark";
+import styles from "./Footer.module.css";
+
+export function Footer() {
+  const { paused, toggle } = useMotionPreference();
+
+  return (
+    <footer className={styles.footer}>
+      <div className={`container ${styles.inner}`}>
+        <div className={styles.brandBlock}>
+          <a href="#top" className={styles.brand} aria-label="Back to top">
+            <Mark size={28} className={styles.mark} />
+            <span>{site.name}</span>
+          </a>
+          <p className={styles.line}>Still exploring. Still building.</p>
+        </div>
+
+        <div className={styles.meta}>
+          <button
+            type="button"
+            className={styles.motion}
+            onClick={toggle}
+            aria-pressed={paused}
+          >
+            {paused ? (
+              <Play size={12} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Pause size={12} strokeWidth={2} aria-hidden="true" />
+            )}
+            {paused ? "Motion paused" : "Pause motion"}
+          </button>
+          <p className={styles.copy}>© 2026 {site.name}. Built and maintained by me.</p>
+          <a href="#top" className={styles.top}>
+            Back to top
+            <ArrowUp size={14} strokeWidth={1.8} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
