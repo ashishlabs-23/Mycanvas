@@ -6,60 +6,43 @@
   pointer-events: none;
 }
 
-/* Soft warm light where the figure will appear, until the mesh is ready. */
+/* The photograph is the anchor: the point cloud is measured against it, and it
+   stays visible at low opacity underneath once the points take over. */
 .poster {
   position: absolute;
+  top: 26px;
   left: 50%;
-  top: 8%;
-  height: 70%;
-  aspect-ratio: 3 / 4;
+  width: 690px;
+  aspect-ratio: 760 / 1218;
   transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse 50% 46% at 50% 42%,
-    rgba(214, 178, 134, 0.14) 0%,
-    rgba(214, 178, 134, 0.04) 55%,
-    transparent 78%
-  );
-  filter: blur(8px);
-  transition: opacity 700ms var(--ease-out);
+  -webkit-mask-image: linear-gradient(#000 46%, transparent 92%);
+  mask-image: linear-gradient(#000 46%, transparent 92%);
+}
+
+.posterImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.85;
+  transition: opacity 900ms var(--ease-out);
 }
 
 .posterHidden {
-  opacity: 0;
+  opacity: 0.18;
 }
 
 .canvasWrap {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 1100ms var(--ease-out);
+  transition: opacity 900ms var(--ease-out);
 }
 
 .canvasReady {
   opacity: 1;
 }
 
-.canvasWrap canvas {
-  filter: saturate(0.82) contrast(1.06) brightness(0.95);
-}
-
-/* Engraved screen: fine horizontal rules over the render. */
-.scan {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.55;
-  mix-blend-mode: multiply;
-  background-image: repeating-linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.34) 0px,
-    rgba(0, 0, 0, 0.34) 1px,
-    rgba(255, 255, 255, 0.02) 1px,
-    rgba(255, 255, 255, 0.02) 3px
-  );
-}
-
-/* Vignette so the bust has no visible edge against the page. */
+/* Vignette so the portrait has no visible edge against the page. */
 .scrim {
   position: absolute;
   inset: 0;
@@ -68,16 +51,16 @@
     radial-gradient(
       62% 56% at 50% 32%,
       transparent 34%,
-      rgba(8, 10, 12, 0.72) 78%,
+      rgba(8, 10, 12, 0.62) 78%,
       var(--bg-deep) 100%
     ),
     linear-gradient(
       90deg,
       var(--bg-deep) 0%,
-      rgba(8, 10, 12, 0.55) 16%,
-      transparent 30%,
-      transparent 70%,
-      rgba(8, 10, 12, 0.55) 84%,
+      rgba(8, 10, 12, 0.45) 14%,
+      transparent 28%,
+      transparent 72%,
+      rgba(8, 10, 12, 0.45) 86%,
       var(--bg-deep) 100%
     );
 }
@@ -90,25 +73,32 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
+@media (max-width: 1080px) {
+  .poster {
+    top: 60px;
+    width: 520px;
+  }
+}
+
 @media (max-width: 760px) {
   .poster {
-    top: 6%;
-    height: 58%;
+    top: 128px;
+    width: min(80vw, 360px);
   }
 
   .scrim {
     background:
       radial-gradient(
         86% 52% at 50% 28%,
-        transparent 32%,
-        rgba(8, 10, 12, 0.75) 80%,
+        transparent 30%,
+        rgba(8, 10, 12, 0.66) 80%,
         var(--bg-deep) 100%
       ),
       linear-gradient(
         90deg,
         var(--bg-deep) 0%,
-        transparent 18%,
-        transparent 82%,
+        transparent 14%,
+        transparent 86%,
         var(--bg-deep) 100%
       );
   }

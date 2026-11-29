@@ -33,8 +33,9 @@
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(
-    transparent 42%,
-    rgba(11, 13, 16, 0.5) 66%,
+    transparent 34%,
+    rgba(11, 13, 16, 0.55) 52%,
+    rgba(11, 13, 16, 0.82) 72%,
     var(--bg-deep) 94%
   );
 }
@@ -127,7 +128,9 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   color: #d5c5b7;
-  text-shadow: 0 1px 14px rgba(8, 10, 12, 0.85);
+  text-shadow:
+    0 1px 3px rgba(8, 10, 12, 0.95),
+    0 2px 22px rgba(8, 10, 12, 0.95);
 }
 
 .name {

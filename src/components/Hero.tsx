@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useMotionReduced } from "../context/MotionPreference";
-import { HeroFigure } from "./HeroFigure";
+import { HeroPortrait } from "./HeroPortrait";
 import styles from "./Hero.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -29,7 +29,7 @@ export function Hero() {
 
   return (
     <section id="top" className={styles.hero} aria-labelledby="hero-title">
-      <HeroFigure />
+      <HeroPortrait />
       <div className={styles.grid} aria-hidden="true" />
       <div className={styles.fade} aria-hidden="true" />
 

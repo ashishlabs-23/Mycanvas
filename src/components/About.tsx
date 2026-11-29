@@ -24,22 +24,6 @@ export function About() {
         />
 
         <div className={styles.grid}>
-          <Reveal className={styles.figureWrap}>
-            <figure className={styles.figure}>
-              <img
-                src="/images/portrait.jpg"
-                alt="Portrait of Ashish N"
-                width={720}
-                height={1280}
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption className={styles.caption}>
-                <span>Fig. 02</span>
-                <span>Ashish N</span>
-              </figcaption>
-            </figure>
-          </Reveal>
 
           <div className={styles.copy}>
             <Reveal>

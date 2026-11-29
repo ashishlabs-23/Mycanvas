@@ -103,12 +103,13 @@ How it is built here:
 - The name moved to Instrument Serif at 15.5vw; the photo is centred behind it and the chest sinks into a gradient scrim so the type sits on darkness.
 - The scroll dissolve, pointer spotlight and reduced-motion calm state all still apply: the canvas samples the new plate through the same object-fit mapping.
 
-## Hero — from printed plate to a real 3D figure
+## Hero — the portrait as a point cloud (reference technique)
+The 3D bust read as a mannequin and was dropped. The reference hero (sarthak-sharma-portfolio) does not render a mesh at all: its `.scene-backdrop` is a three.js `Points` cloud built from a still portrait. Reading its bundle (`chunks/1ekmt9b23jbw-.js`) gave the exact recipe, which is what `HeroPortrait.tsx` now implements:
 
-The halftone plate read as a photograph sitting in the page, and the dust dissolve was a 2D trick that never convinced. The hero now renders an actual GLB in three.js (react-three-fiber):
+- The portrait is drawn into an offscreen 2D canvas at 300 px wide (180 on mobile) and read back with `getImageData`.
+- Every pixel above a luminance floor becomes one point: position `((x/w − .5) · w/h, .5 − y/h, .025 · L)`, its RGB as `aColor`, and `(127x + 311y) % 997 / 997` as a per-point seed.
+- A `ShaderMaterial` sizes each point by `(1.15 + luminance · 0.9) · dpr`, so bright pixels are fat and shadows are fine grain; the vertex shader adds `sin(uTime · .3 + seed · 40) · .008` of breathing, and a fragment shader discards anything outside a soft circle.
+- Scroll (`uProgress`, damped at 3) blends every point toward a scattered target — `(seed − .5) · 2.5` in x, a sine in y, a small z — so the face dissolves into dust as the hero leaves. Colour lerps toward orange on the way out.
+- The group turns with `pointer.x` (0.015 rad, damped), the photo stays underneath at 0.18 opacity as an anchor, and the cloud is measured against that anchor's rect so it lands exactly where the image sits at any breakpoint.
 
-- A clean studio bust is generated from the supplied portrait first — eyes uncovered, plain background, mid-chest crop — and that image is the image-to-3D reference, so the figure keeps his face, beard and white tee without the outdoor scene leaking into the mesh.
-- The model is normalised to a fixed height on load, lit by a warm key from the upper right, a cool rim from behind and a low accent bounce — the same palette as the page.
-- Interaction is continuous rather than click-based: the figure turns toward the pointer, the camera drifts a few centimetres with it, and both are damped so nothing snaps. Idle, it sways slowly.
-- On scroll the figure rises and turns away instead of shattering into particles.
-- The photograph is gone entirely: the stage shows a soft warm glow until the GLB is decoded. Without WebGL the hero simply renders as type on dark, so the layout never breaks.
+Differences from the reference: their photo has a dark studio background, so the supplied outdoor portrait is cropped to head-and-shoulders and cut with a hand-traced silhouette polygon feathered to black, which keeps the background out of the point field.
