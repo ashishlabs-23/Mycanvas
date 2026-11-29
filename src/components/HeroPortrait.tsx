@@ -40,7 +40,7 @@ const vertexShader = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(pos * uScale, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = (1.15 + dot(aColor, vec3(0.299, 0.587, 0.114)) * 0.9) * uDpr;
+    gl_PointSize = (0.95 + dot(aColor, vec3(0.299, 0.587, 0.114)) * 0.75) * uDpr;
 
     vColor = mix(aColor, vec3(1.0, 0.44, 0.18), p * 0.55);
     vAlpha = (1.0 - p * 0.35) * smoothstep(0.5, 0.36, abs(position.y));
@@ -165,7 +165,7 @@ function Cloud({
     image.onload = () => {
       if (cancelled) return;
       try {
-        const width = window.innerWidth < 700 ? 190 : 310;
+        const width = window.innerWidth < 700 ? 210 : 330;
         const height = Math.round((width * image.height) / image.width);
         const canvas = document.createElement("canvas");
         canvas.width = width;
@@ -265,7 +265,7 @@ export function HeroPortrait() {
           src={SOURCE}
           alt=""
           width={760}
-          height={1218}
+          height={1148}
           fetchPriority="high"
           decoding="async"
         />

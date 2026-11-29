@@ -1,39 +1,47 @@
-"""Regenerate the point-cloud source: keep the head, let the background and the
-torso fall away so the point field dissolves into the page instead of ending in
-a bright rectangle."""
+"""Regenerate the point-cloud source.
+
+Two jobs: crop to a tight head-and-shoulders bust so the face carries the hero,
+and shape the exposure so the face reads while the white tee falls back into
+grain instead of becoming a slab of points.
+"""
 import numpy as np
 from PIL import Image, ImageFilter
 
-SRC = "public/images/portrait-cloud.jpg"
+SRC = "/tmp/pc-backup.jpg"   # the original cut-out, untouched by this script
 OUT = "public/images/portrait-cloud.jpg"
 
 im = Image.open(SRC).convert("RGB")
-w, h = im.size
+# head spans roughly x 300-545, chin ~390 in the 760x1218 cut-out
+crop = im.crop((200, 8, 605, 620))          # 405 x 612
+W, H = 760, 1148
+im = crop.resize((W, H), Image.LANCZOS)
+
 a = np.asarray(im).astype(np.float32) / 255.0
+yy, xx = np.mgrid[0:H, 0:W]
+nx = (xx + 0.5) / W
+ny = (yy + 0.5) / H
 
-yy, xx = np.mgrid[0:h, 0:w]
-nx = (xx + 0.5) / w
-ny = (yy + 0.5) / h
 
-# soft ellipse around the head and shoulders
 def smooth(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0, 1)
     return t * t * (3 - 2 * t)
 
-d = np.sqrt(((nx - 0.50) / 0.62) ** 2 + ((ny - 0.30) / 0.60) ** 2)
-focus = 1.0 - smooth(0.55, 1.15, d)
 
-# torso fades out from 58% down
-vert = 1.0 - smooth(0.58, 0.97, ny)
+# face window: everything inside it gets lifted out of shadow
+d_face = np.sqrt(((nx - 0.47) / 0.40) ** 2 + ((ny - 0.26) / 0.34) ** 2)
+face = 1.0 - smooth(0.45, 1.05, d_face)
 
-keep = (0.18 + 0.82 * focus) * vert
-keep = np.clip(keep, 0, 1)[..., None]
+# torso falls away from 62% down
+vert = 1.0 - smooth(0.60, 1.0, ny)
+edge = 1.0 - smooth(0.26, 0.80, np.sqrt(((nx - 0.5) / 0.60) ** 2 + ((ny - 0.34) / 0.62) ** 2))
 
-# slight highlight compression so the white tee becomes grain, not a slab
-v = a ** 1.18
-out = v * keep
+lift = 1.0 + 0.28 * face                     # brighten the face
+outer = (0.28 + 0.72 * vert) * (0.05 + 0.95 * edge)
+keep = np.clip(face * lift + (1.0 - face) * outer, 0, 1.9)
 
-img = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
-img = img.filter(ImageFilter.GaussianBlur(0.6))
-img.save(OUT, quality=92)
+v = np.clip((a ** 1.05 - 0.015) * 1.1, 0, 1)
+out = np.clip(v * keep[..., None], 0, 1)
+
+img = Image.fromarray((out * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.5))
+img.save(OUT, quality=93)
 print("written", OUT, img.size)
