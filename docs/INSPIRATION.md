@@ -102,3 +102,13 @@ How it is built here:
 - A fine halftone screen (3px dot grid, multiply, 42% opacity) sits over it for the printed feel — the same trick hides the upscale.
 - The name moved to Instrument Serif at 15.5vw; the photo is centred behind it and the chest sinks into a gradient scrim so the type sits on darkness.
 - The scroll dissolve, pointer spotlight and reduced-motion calm state all still apply: the canvas samples the new plate through the same object-fit mapping.
+
+## Hero — from printed plate to a real 3D figure
+
+The halftone plate read as a photograph sitting in the page, and the dust dissolve was a 2D trick that never convinced. The hero now renders an actual GLB in three.js (react-three-fiber):
+
+- A clean studio bust is generated from the supplied portrait first — eyes uncovered, plain background, mid-chest crop — and that image is the image-to-3D reference, so the figure keeps his face, beard and white tee without the outdoor scene leaking into the mesh.
+- The model is normalised to a fixed height on load, lit by a warm key from the upper right, a cool rim from behind and a low accent bounce — the same palette as the page.
+- Interaction is continuous rather than click-based: the figure turns toward the pointer, the camera drifts a few centimetres with it, and both are damped so nothing snaps. Idle, it sways slowly.
+- On scroll the figure rises and turns away instead of shattering into particles.
+- The photograph is gone entirely: the stage shows a soft warm glow until the GLB is decoded. Without WebGL the hero simply renders as type on dark, so the layout never breaks.
