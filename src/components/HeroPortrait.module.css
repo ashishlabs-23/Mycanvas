@@ -10,13 +10,13 @@
    stays visible at low opacity underneath once the points take over. */
 .poster {
   position: absolute;
-  top: 44px;
+  top: 26px;
   left: 50%;
-  width: 600px;
-  aspect-ratio: 760 / 1148;
+  width: 690px;
+  aspect-ratio: 760 / 1218;
   transform: translateX(-50%);
-  -webkit-mask-image: linear-gradient(transparent 0%, #000 10%, #000 46%, transparent 92%);
-  mask-image: linear-gradient(transparent 0%, #000 10%, #000 46%, transparent 92%);
+  -webkit-mask-image: linear-gradient(#000 52%, transparent 96%);
+  mask-image: linear-gradient(#000 52%, transparent 96%);
 }
 
 .posterImage {
@@ -75,15 +75,15 @@
 
 @media (max-width: 1080px) {
   .poster {
-    top: 76px;
+    top: 60px;
     width: 520px;
   }
 }
 
 @media (max-width: 760px) {
   .poster {
-    top: 108px;
-    width: min(84vw, 380px);
+    top: 96px;
+    width: min(88vw, 400px);
   }
 
   .scrim {

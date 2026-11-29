@@ -40,7 +40,7 @@ const vertexShader = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(pos * uScale, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = (0.95 + dot(aColor, vec3(0.299, 0.587, 0.114)) * 0.75) * uDpr;
+    gl_PointSize = (1.55 + dot(aColor, vec3(0.299, 0.587, 0.114)) * 1.0) * uDpr;
 
     vColor = mix(aColor, vec3(1.0, 0.44, 0.18), p * 0.55);
     vAlpha = (1.0 - p * 0.35) * smoothstep(0.5, 0.36, abs(position.y));
@@ -55,7 +55,7 @@ const fragmentShader = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float alpha = smoothstep(0.5, 0.27, d) * vAlpha;
     if (alpha < 0.025) discard;
-    gl_FragColor = vec4(vColor * 1.55, alpha);
+    gl_FragColor = vec4(vColor * 2.0, alpha);
   }
 `;
 
@@ -165,7 +165,7 @@ function Cloud({
     image.onload = () => {
       if (cancelled) return;
       try {
-        const width = window.innerWidth < 700 ? 210 : 330;
+        const width = window.innerWidth < 700 ? 250 : 430;
         const height = Math.round((width * image.height) / image.width);
         const canvas = document.createElement("canvas");
         canvas.width = width;
@@ -185,7 +185,7 @@ function Cloud({
             const i = (y * width + x) * 4;
             const luminance =
               (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-            if (luminance < 0.045) continue;
+            if (luminance < 0.035) continue;
             positions.push(
               (x / width - 0.5) * ratio,
               0.5 - y / height,
@@ -265,7 +265,7 @@ export function HeroPortrait() {
           src={SOURCE}
           alt=""
           width={760}
-          height={1148}
+          height={1218}
           fetchPriority="high"
           decoding="async"
         />
