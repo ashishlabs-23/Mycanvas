@@ -65,6 +65,50 @@
   color: var(--accent);
 }
 
+/* Display sits beside the motion pause, so both live in one control row. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* The shared Display trigger, dressed to match the footer's own controls. */
+.displayTrigger.displayTrigger {
+  height: auto;
+  min-height: 44px;
+  padding: 0.35rem 0.8rem;
+  gap: 0.45rem;
+  border-radius: 999px;
+  border-color: var(--line);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.displayTrigger.displayTrigger:hover,
+.displayTrigger.displayTrigger[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: rgba(214, 165, 106, 0.35);
+  background: transparent;
+}
+
+.displayPanel.displayPanel {
+  max-width: calc(100vw - 2rem);
+}
+
+/* On phones the footer controls sit at the left edge, so the panel opens to
+   the right of its trigger instead of off the screen. */
+@media (max-width: 760px) {
+  .displayPanel.displayPanel {
+    left: 0;
+    right: auto;
+  }
+}
+
 @media (min-width: 780px) {
   .inner {
     flex-direction: row;

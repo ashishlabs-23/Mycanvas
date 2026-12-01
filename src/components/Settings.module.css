@@ -50,6 +50,10 @@
     0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
+.panelUp {
+  top: auto;
+  bottom: calc(100% + 12px);
+}
 .head {
   display: flex;
   align-items: center;
@@ -140,6 +144,16 @@
 @media (max-width: 760px) {
   .triggerLabel {
     display: none;
+  }
+
+  /* The footer copy keeps its word, so the icon never sits there unexplained. */
+  .trigger.labelled {
+    width: auto;
+    padding: 0 0.8rem;
+  }
+
+  .trigger.labelled .triggerLabel {
+    display: inline;
   }
 
   .trigger {

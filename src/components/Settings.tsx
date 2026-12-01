@@ -83,11 +83,23 @@ export function DisplayGroups({ className }: { className?: string }) {
 }
 
 /**
- * The Display control in the navigation: a small panel for the things a
- * visitor might reasonably want to change — theme, motion, and whether the
- * portrait is drawn at all. Choices are remembered between visits.
+ * The Display control, which lives in the footer next to the motion pause: a
+ * small panel for the things a visitor might reasonably want to change —
+ * theme, motion, and whether the portrait is drawn at all. It opens upward
+ * there, since the footer is the bottom of the page.
  */
-export function Settings() {
+export function Settings({
+  className,
+  panelClassName,
+  label = false,
+  placement = "down",
+}: {
+  className?: string;
+  panelClassName?: string;
+  /** Keep the word "Display" next to the icon, even on phones. */
+  label?: boolean;
+  placement?: "down" | "up";
+}) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -112,7 +124,7 @@ export function Settings() {
     <div className={styles.root} ref={rootRef}>
       <button
         type="button"
-        className={styles.trigger}
+        className={`${styles.trigger} ${label ? styles.labelled : ""} ${className ?? ""}`}
         aria-expanded={open}
         aria-controls={panelId}
         aria-label="Display settings"
@@ -127,12 +139,12 @@ export function Settings() {
         {open ? (
           <motion.div
             id={panelId}
-            className={styles.panel}
+            className={`${styles.panel} ${placement === "up" ? styles.panelUp : ""} ${panelClassName ?? ""}`}
             role="dialog"
             aria-label="Display settings"
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            initial={{ opacity: 0, y: placement === "up" ? 8 : -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            exit={{ opacity: 0, y: placement === "up" ? 6 : -6, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className={styles.head}>

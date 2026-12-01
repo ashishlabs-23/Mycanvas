@@ -2,6 +2,7 @@ import { ArrowUp, Pause, Play } from "lucide-react";
 import { site } from "../data/site";
 import { useMotionPreference } from "../context/MotionPreference";
 import { Mark } from "./Mark";
+import { Settings } from "./Settings";
 import styles from "./Footer.module.css";
 
 export function Footer() {
@@ -19,7 +20,14 @@ export function Footer() {
         </div>
 
         <div className={styles.meta}>
-          <button
+          <div className={styles.controls}>
+            <Settings
+              className={styles.displayTrigger}
+              panelClassName={styles.displayPanel}
+              label
+              placement="up"
+            />
+            <button
             type="button"
             className={styles.motion}
             onClick={toggle}
@@ -38,7 +46,8 @@ export function Footer() {
               <Pause size={12} strokeWidth={2} aria-hidden="true" />
             )}
             {reduced ? "Turn motion on" : "Pause motion"}
-          </button>
+            </button>
+          </div>
           <p className={styles.copy}>© 2026 {site.name}. Built and maintained by me.</p>
           <a href={site.resume} className={styles.resume} download="Ashish-N-Resume.pdf">
             Résumé
