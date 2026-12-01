@@ -141,7 +141,7 @@
   color: var(--text-dim);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 779px) {
   .triggerLabel {
     display: none;
   }
@@ -178,7 +178,7 @@
   width: 36px;
   height: 36px;
 }
-@media (max-width: 760px) {
+@media (max-width: 779px) {
   .option {
     min-height: 44px;
     padding-inline: 0.85rem;

@@ -102,7 +102,7 @@
 
 /* On phones the footer controls sit at the left edge, so the panel opens to
    the right of its trigger instead of off the screen. */
-@media (max-width: 760px) {
+@media (max-width: 779px) {
   .displayPanel.displayPanel {
     left: 0;
     right: auto;
