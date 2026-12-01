@@ -9,6 +9,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navItems, site } from "../data/site";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { Mark } from "./Mark";
+import { Settings } from "./Settings";
 import { useMotionReduced } from "../context/MotionPreference";
 import styles from "./Navigation.module.css";
 
@@ -116,6 +117,7 @@ export function Navigation() {
           </nav>
 
           <div className={styles.actions}>
+            <Settings />
             <a className={styles.cta} href={`mailto:${site.email}`}>
               Say hello
               <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />

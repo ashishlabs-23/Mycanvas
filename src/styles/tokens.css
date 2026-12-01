@@ -54,6 +54,13 @@
   --sage: #9cb8a9;
   --sage-soft: rgba(156, 184, 169, 0.12);
 
+  /* Semantic extras shared by several components */
+  --text-soft: #dedad4;
+  --text-mono: #b0aaa2;
+  --glass: rgba(17, 16, 15, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --scrim: rgba(11, 13, 16, 0.86);
+
   /* Typography */
   --font-serif: "Instrument Serif", "Times New Roman", serif;
   --font-display: "Space Grotesk", "Inter", system-ui, -apple-system,
@@ -88,4 +95,42 @@
   --dur-fast: 180ms;
   --dur: 320ms;
   --dur-slow: 700ms;
+}
+
+/* ------------------------------------------------------------------
+   Paper theme — same structure, warm cream ground and ink type.
+   The portrait is inverted into graphite dust by the hero styles.
+   ------------------------------------------------------------------ */
+html[data-theme="light"] {
+  --bg: #f2ede4;
+  --bg-elev: #ece5d8;
+  --bg-elev-2: #e2d9c9;
+  --bg-deep: #efe8db;
+  --text: #17140f;
+  --text-muted: #57524a;
+  --text-dim: #7d766a;
+  --line: rgba(23, 20, 15, 0.14);
+  --line-soft: rgba(23, 20, 15, 0.08);
+  --line-strong: rgba(23, 20, 15, 0.3);
+  --accent: #a8702f;
+  --accent-bright: #8a5620;
+  --accent-dim: rgba(168, 112, 47, 0.55);
+  --accent-soft: rgba(168, 112, 47, 0.12);
+  --accent-wash: rgba(168, 112, 47, 0.05);
+  --sage: #4c7563;
+  --sage-soft: rgba(76, 117, 99, 0.14);
+  --text-soft: #3b362e;
+  --text-mono: #6b6459;
+  --glass: rgba(250, 246, 238, 0.78);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --scrim: rgba(242, 237, 228, 0.86);
+}
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
 }

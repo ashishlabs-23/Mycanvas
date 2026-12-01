@@ -55,7 +55,9 @@ const vertexShader = /* glsl */ `
 
     vGlow = push;
     vColor = mix(aColor, vec3(1.0, 0.44, 0.18), p * 0.55);
-    vAlpha = (1.0 - p * 0.35) * smoothstep(0.5, 0.36, abs(position.y));
+    // Fade the faintest points out, so the vignette never shows as a halo
+    // when the cloud is inverted for the paper theme.
+    vAlpha = (1.0 - p * 0.35) * smoothstep(0.5, 0.36, abs(position.y)) * smoothstep(0.008, 0.055, lum);
   }
 `;
 

@@ -1,4 +1,5 @@
 import { MotionPreferenceProvider } from "./context/MotionPreference";
+import { AppearanceProvider } from "./context/Appearance";
 import { Navigation } from "./components/Navigation";
 import { Hero } from "./components/Hero";
 import { About } from "./components/About";
@@ -14,7 +15,8 @@ import { Marquee } from "./components/Marquee";
 
 export default function App() {
   return (
-    <MotionPreferenceProvider>
+    <AppearanceProvider>
+      <MotionPreferenceProvider>
       <a href="#main" className="skipLink">
         Skip to content
       </a>
@@ -43,6 +45,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-    </MotionPreferenceProvider>
+      </MotionPreferenceProvider>
+    </AppearanceProvider>
   );
 }

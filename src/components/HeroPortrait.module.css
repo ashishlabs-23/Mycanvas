@@ -6,8 +6,8 @@
   pointer-events: none;
 }
 
-/* The photograph is the anchor: the point cloud is measured against it, and it
-   stays visible at low opacity underneath once the points take over. */
+/* The anchor: an empty box with the footprint the photograph used to occupy.
+   The cloud is measured against it, so it lands exactly where the photo sat. */
 .poster {
   position: absolute;
   top: 26px;
@@ -17,6 +17,23 @@
   transform: translateX(-50%);
   -webkit-mask-image: linear-gradient(#000 52%, transparent 96%);
   mask-image: linear-gradient(#000 52%, transparent 96%);
+}
+
+/* A soft pool of light behind the head, so the dust has something to sit in. */
+.glow {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: min(58vw, 620px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(214, 165, 106, 0.09) 0%,
+    rgba(214, 165, 106, 0.03) 38%,
+    transparent 68%
+  );
+  pointer-events: none;
 }
 
 .posterImage {
@@ -29,6 +46,40 @@
 
 .posterHidden {
   opacity: 0.18;
+}
+
+/* Paper theme: the same cloud, inverted into graphite ink on cream. */
+:global(html[data-theme="light"]) .canvasWrap {
+  filter: invert(1) grayscale(1) contrast(1.85) brightness(0.6);
+}
+
+/* Paper theme: edges dissolve into cream, never into shadow. */
+:global(html[data-theme="light"]) .scrim {
+  background:
+    radial-gradient(
+      70% 62% at 50% 30%,
+      transparent 58%,
+      rgba(242, 237, 228, 0.5) 88%,
+      var(--bg-deep) 100%
+    ),
+    linear-gradient(
+      90deg,
+      var(--bg-deep) 0%,
+      rgba(242, 237, 228, 0.35) 14%,
+      transparent 28%,
+      transparent 72%,
+      rgba(242, 237, 228, 0.35) 86%,
+      var(--bg-deep) 100%
+    );
+}
+
+:global(html[data-theme="light"]) .glow {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(168, 112, 47, 0.1) 0%,
+    rgba(168, 112, 47, 0.04) 38%,
+    transparent 68%
+  );
 }
 
 .canvasWrap {

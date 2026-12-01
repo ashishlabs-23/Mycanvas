@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { useAppearance } from "../context/Appearance";
 import styles from "./HeroPortrait.module.css";
 
 const SOURCE = "/images/portrait-cloud.jpg";
@@ -8,6 +9,7 @@ const SOURCE = "/images/portrait-cloud.jpg";
 const HeroPortraitCanvas = lazy(() => import("./HeroPortraitCanvas"));
 
 export function HeroPortrait() {
+  const { portrait } = useAppearance();
   const [ready, setReady] = useState(false);
   const [supported, setSupported] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -56,19 +58,27 @@ export function HeroPortrait() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  if (portrait === "off") return null;
+
   return (
     <div className={styles.stage} data-portrait-stage aria-hidden="true">
+      {/* An empty box holds the exact footprint the photograph used to occupy, so
+          the cloud is measured and placed precisely where it belongs. */}
       <div className={styles.poster} data-portrait-anchor>
-        <img
-          className={`${styles.posterImage} ${ready ? styles.posterHidden : ""}`}
-          src={SOURCE}
-          alt=""
-          width={760}
-          height={1218}
-          fetchPriority="high"
-          decoding="async"
-        />
+        {!supported ? (
+          <img
+            className={styles.posterImage}
+            src={SOURCE}
+            alt=""
+            width={760}
+            height={1218}
+            fetchPriority="high"
+            decoding="async"
+          />
+        ) : null}
       </div>
+
+      <div className={styles.glow} />
 
       {mounted ? (
         <div className={`${styles.canvasWrap} ${ready ? styles.canvasReady : ""}`}>

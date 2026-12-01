@@ -42,6 +42,20 @@ ny = (yy + 0.5) / H
 def smooth(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0, 1)
     return t * t * (3 - 2 * t)
+# --- the tinted sunglass lenses ------------------------------------------------
+# The photograph has deep red lenses; at point-cloud scale they read as a red
+# smear over the eyes. Neutralise them into dark glass so the head reads cleanly.
+r_, g_, b_ = a[..., 0], a[..., 1], a[..., 2]
+luma_src = 0.2126 * r_ + 0.7152 * g_ + 0.0722 * b_
+# ...but only inside the glasses, so warm skin highlights stay warm.
+d_lens = np.sqrt(((nx - 0.510) / 0.130) ** 2 + ((ny - 0.195) / 0.078) ** 2)
+lens_win = 1.0 - smooth(0.90, 1.30, d_lens)
+# Relative chroma, not absolute: warm skin also has a red bias, the lenses are
+# red-dominant by a wide margin.
+chroma = (r_ - np.maximum(g_, b_)) / (r_ + 0.02)
+redness = smooth(0.30, 0.52, chroma) * lens_win
+glass = np.clip(luma_src * 0.42 + 0.02, 0, 1)
+a = a * (1.0 - redness[..., None]) + glass[..., None] * redness[..., None]
 
 
 # radial falloff: 1 at the head, 0 before any border is reached
@@ -72,6 +86,13 @@ exposure = 1.0
 
 cover = m * vignette
 out = np.clip(v * cover[..., None], 0, 1)
+# Final guard: the lens edges still carry a red fringe after the first pass.
+# Pull any remaining red cast back to its own luminance, which keeps the glass
+# shading but loses the colour smear.
+chroma_out = (out[..., 0] - np.maximum(out[..., 1], out[..., 2])) / (out[..., 0] + 0.02)
+red_out = smooth(0.30, 0.52, chroma_out) * lens_win
+lum_out = 0.2126 * out[..., 0] + 0.7152 * out[..., 1] + 0.0722 * out[..., 2]
+out = out * (1.0 - red_out[..., None]) + (lum_out * 0.82)[..., None] * red_out[..., None]
 
 img = Image.fromarray((out * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.4))
 img.save(OUT, quality=93)

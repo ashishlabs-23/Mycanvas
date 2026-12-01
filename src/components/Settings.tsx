@@ -1,0 +1,136 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, SlidersHorizontal, X } from "lucide-react";
+import { useAppearance } from "../context/Appearance";
+import { useMotionPreference } from "../context/MotionPreference";
+import styles from "./Settings.module.css";
+
+/**
+ * A small panel for the things a visitor might reasonably want to change:
+ * the theme, whether things move, and whether the portrait is drawn at all.
+ * Choices are remembered between visits.
+ */
+export function Settings() {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { theme, setTheme, portrait, setPortrait } = useAppearance();
+  const { preference, setPreference } = useMotionPreference();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onClick);
+    };
+  }, [open]);
+
+  const groups = [
+    {
+      label: "Theme",
+      options: [
+        { value: "dark", label: "Ink" },
+        { value: "light", label: "Paper" },
+      ],
+      current: theme,
+      onSelect: (value: string) => setTheme(value as "dark" | "light"),
+    },
+    {
+      label: "Motion",
+      options: [
+        { value: "auto", label: "Auto" },
+        { value: "on", label: "Full" },
+        { value: "off", label: "Calm" },
+      ],
+      current: preference,
+      onSelect: (value: string) => setPreference(value as "auto" | "on" | "off"),
+    },
+    {
+      label: "Portrait",
+      options: [
+        { value: "dust", label: "Dust" },
+        { value: "off", label: "Hidden" },
+      ],
+      current: portrait,
+      onSelect: (value: string) => setPortrait(value as "dust" | "off"),
+    },
+  ];
+
+  return (
+    <div className={styles.root} ref={rootRef}>
+      <button
+        type="button"
+        className={styles.trigger}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label="Display settings"
+        data-cursor=""
+        onClick={() => setOpen((value) => !value)}
+      >
+        <SlidersHorizontal size={15} strokeWidth={1.7} aria-hidden="true" />
+        <span className={styles.triggerLabel}>Display</span>
+      </button>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            id={panelId}
+            className={styles.panel}
+            role="dialog"
+            aria-label="Display settings"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className={styles.head}>
+              <span className={styles.title}>Display</span>
+              <button
+                type="button"
+                className={styles.close}
+                aria-label="Close settings"
+                onClick={() => setOpen(false)}
+              >
+                <X size={15} strokeWidth={1.7} aria-hidden="true" />
+              </button>
+            </div>
+
+            {groups.map((group) => (
+              <fieldset key={group.label} className={styles.group}>
+                <legend className={styles.legend}>{group.label}</legend>
+                <div className={styles.options}>
+                  {group.options.map((option) => {
+                    const active = option.value === group.current;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        className={styles.option}
+                        data-active={active || undefined}
+                        aria-pressed={active}
+                        onClick={() => group.onSelect(option.value)}
+                      >
+                        {active ? <Check size={11} strokeWidth={2.4} aria-hidden="true" /> : null}
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
+
+            <p className={styles.note}>Saved on this device.</p>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
