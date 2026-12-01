@@ -54,7 +54,7 @@ lens_win = 1.0 - smooth(0.85, 1.25, d_lens)
 chroma = (r_ - np.maximum(g_, b_)) / (r_ + 0.02)
 redness = smooth(0.16, 0.36, chroma) * lens_win
 luma = 0.2126 * r_ + 0.7152 * g_ + 0.0722 * b_
-glass = np.clip(luma * 0.42, 0, 1)
+glass = np.clip(luma * 0.9, 0, 1)
 v = v * (1.0 - redness[..., None]) + glass[..., None] * redness[..., None]
 
 # Anything else strongly red and dark is a cast, not a colour.
