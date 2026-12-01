@@ -1,0 +1,47 @@
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.22em;
+}
+
+.word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+/* Each letter is clipped by its own line box, so it rises out of the baseline
+   rather than fading in on top of it. */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0 0.015em 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.letter {
+  display: inline-block;
+  transform-origin: 50% 90%;
+  will-change: transform;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.space {
+  display: inline-block;
+  width: 0.24em;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

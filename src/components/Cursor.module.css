@@ -1,0 +1,52 @@
+/* Fixed, non-interactive overlay. Everything inside is centred on its own
+   translate, so the spring values stay plain pixel positions. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.dot,
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  will-change: transform;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-bright, #e8c79a);
+}
+
+.ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(232, 199, 154, 0.65);
+  border-radius: 50%;
+  background: rgba(12, 12, 12, 0.12);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+}
+
+.label {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-bright, #e8c79a);
+  white-space: nowrap;
+}
+
+/* Coarse pointers never get the custom cursor, and neither do reduced-motion
+   users — the ring is pure decoration. */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}

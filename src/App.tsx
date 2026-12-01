@@ -9,6 +9,8 @@ import { Education } from "./components/Education";
 import { Beyond } from "./components/Beyond";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
+import { Cursor } from "./components/Cursor";
+import { Marquee } from "./components/Marquee";
 
 export default function App() {
   return (
@@ -16,12 +18,25 @@ export default function App() {
       <a href="#main" className="skipLink">
         Skip to content
       </a>
+      <Cursor />
       <Navigation />
       <main id="main">
         <Hero />
         <About />
         <Journey />
         <Work />
+        <Marquee
+          items={[
+            "SplitSpace",
+            "BTCognitive",
+            "Excerpt",
+            "React",
+            "TypeScript",
+            "Next.js",
+            "Firebase",
+            "Python",
+          ]}
+        />
         <Skills />
         <Education />
         <Beyond />

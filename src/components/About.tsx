@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { site } from "../data/site";
 import { Reveal } from "./Reveal";
+import { ScrollText } from "./ScrollText";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./About.module.css";
 
@@ -26,13 +27,11 @@ export function About() {
         <div className={styles.grid}>
 
           <div className={styles.copy}>
-            <Reveal>
-              <p className={styles.statement}>
-                There was a computer at home for as long as I can remember. My mother was a
-                computer instructor, so the machine was never really a mystery — more a thing I
-                wanted to open up and understand. That is still roughly how I approach software.
-              </p>
-            </Reveal>
+            <ScrollText
+              className={styles.statement}
+              accent="understand"
+              text="There was a computer at home for as long as I can remember. My mother was a computer instructor, so the machine was never really a mystery — more a thing I wanted to open up and understand. That is still roughly how I approach software."
+            />
             <Reveal delay={0.08}>
               <div className={styles.columns}>
                 <p>

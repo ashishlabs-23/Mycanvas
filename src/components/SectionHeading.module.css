@@ -21,6 +21,16 @@
   max-width: 18ch;
 }
 
+.titleMask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.titleLine {
+  display: block;
+  will-change: transform;
+}
 .aside {
   font-size: var(--step--1);
   color: var(--text-dim);

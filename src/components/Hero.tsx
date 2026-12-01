@@ -1,13 +1,27 @@
-import { motion } from "motion/react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useMotionReduced } from "../context/MotionPreference";
 import { HeroPortrait } from "./HeroPortrait";
+import { KineticName } from "./KineticName";
+import { Magnetic } from "./Magnetic";
+import { Clock } from "./Clock";
 import styles from "./Hero.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
   const reduceMotion = useMotionReduced();
+  const heroRef = useRef<HTMLElement>(null);
+
+  // The type block drifts up and softens as the portrait dissolves behind it.
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -110]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.1]);
+  const frameY = useTransform(scrollYProgress, [0, 1], [0, -40]);
 
   const rise = (delay: number) =>
     reduceMotion
@@ -18,28 +32,26 @@ export function Hero() {
           transition: { duration: 1.05, delay, ease: EASE },
         };
 
-  const mask = (delay: number) =>
-    reduceMotion
-      ? {}
-      : {
-          initial: { y: "110%" },
-          animate: { y: "0%" },
-          transition: { duration: 1.15, delay, ease: EASE },
-        };
-
   return (
-    <section id="top" className={styles.hero} aria-labelledby="hero-title">
+    <section id="top" ref={heroRef} className={styles.hero} aria-labelledby="hero-title">
       <HeroPortrait />
       <div className={styles.grid} aria-hidden="true" />
       <div className={styles.fade} aria-hidden="true" />
 
-      <div className={styles.frame}>
+      <motion.div
+        className={styles.frame}
+        style={reduceMotion ? undefined : { y: frameY }}
+      >
         <motion.div className={styles.topline} {...rise(0.1)}>
           <span>
             <i className={styles.liveDot} aria-hidden="true" />
             Third-year Computer Science
           </span>
-          <span>RNSIT, Bengaluru · Class of 2028</span>
+          <span className={styles.topRight}>
+            <Clock />
+            <span className={styles.topSep} aria-hidden="true" />
+            RNSIT, Bengaluru · Class of 2028
+          </span>
         </motion.div>
 
         <motion.div className={styles.side} {...rise(0.35)} aria-hidden="true">
@@ -53,41 +65,39 @@ export function Hero() {
           </span>
         </motion.div>
 
-        <div className={styles.content}>
-          <motion.span className={styles.kicker} {...rise(0.3)}>
-            B.Tech Computer Science · 2024—2028
-          </motion.span>
-
+        <motion.div
+          className={styles.content}
+          style={reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }}
+        >
           <h1 id="hero-title" className={styles.name}>
-            <span className={styles.nameMask}>
-              <motion.span className={styles.nameLine} {...mask(0.18)}>
-                Ashish <em>N.</em>
-              </motion.span>
-            </span>
+            <KineticName first="Ashish" last="N." delay={0.22} />
           </h1>
 
-          <motion.div className={styles.description} {...rise(0.5)}>
+          <motion.div className={styles.description} {...rise(0.62)}>
             <p>
-              I build small, useful things for the web.
-              <br />
-              Still working out what comes next.
+              Third-year computer science at RNSIT, Bengaluru. I build for the web with React
+              and TypeScript — small tools, built properly.
             </p>
 
             <div className={styles.actions}>
-              <a className={styles.pill} href="#work">
-                Explore my work
-                <ArrowDown size={16} strokeWidth={1.9} aria-hidden="true" />
-              </a>
-              <a className={styles.textLink} href="#contact">
-                Start a conversation
-                <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden="true" />
-              </a>
+              <Magnetic strength={7}>
+                <a className={styles.pill} href="#work" data-cursor="">
+                  Explore my work
+                  <ArrowDown size={16} strokeWidth={1.9} aria-hidden="true" />
+                </a>
+              </Magnetic>
+              <Magnetic strength={5}>
+                <a className={styles.textLink} href="#contact" data-cursor="">
+                  Start a conversation
+                  <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden="true" />
+                </a>
+              </Magnetic>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
-        <motion.div className={styles.bottom} {...rise(0.6)}>
-          <a href="#about" className={styles.scroll}>
+        <motion.div className={styles.bottom} {...rise(0.72)}>
+          <a href="#about" className={styles.scroll} data-cursor="">
             <span className={styles.scrollLine} aria-hidden="true" />
             Scroll to discover
             <ArrowDown size={13} strokeWidth={1.8} aria-hidden="true" />
@@ -95,7 +105,7 @@ export function Hero() {
           <span className={styles.bottomMid}>Kollegal → Bengaluru</span>
           <span className={styles.edition}>An ongoing exploration ↗</span>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }

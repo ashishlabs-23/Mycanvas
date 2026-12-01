@@ -23,7 +23,7 @@ export function ProjectCard({ project, flip = false }: ProjectCardProps) {
         .filter(Boolean)
         .join(" ")}
     >
-      <div className={styles.visual}>
+      <div className={styles.visual} data-cursor={project.name}>
         <ProjectVisual kind={project.visual} />
         <span className={styles.visualIndex} aria-hidden="true">
           {project.index}
@@ -79,6 +79,7 @@ export function ProjectCard({ project, flip = false }: ProjectCardProps) {
               target="_blank"
               rel="noreferrer noopener"
               className={link.kind === "demo" ? styles.primaryLink : styles.link}
+              data-cursor={link.kind === "demo" ? "Open live" : "Open repo"}
             >
               {link.kind === "repo" ? (
                 <GitHubIcon size={16} />
