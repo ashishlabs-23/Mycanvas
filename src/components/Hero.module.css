@@ -33,10 +33,10 @@
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(
-    transparent 50%,
-    rgba(11, 13, 16, 0.55) 62%,
-    rgba(11, 13, 16, 0.86) 76%,
-    var(--bg-deep) 93%
+    transparent 44%,
+    rgba(11, 13, 16, 0.42) 55%,
+    rgba(11, 13, 16, 0.84) 70%,
+    var(--bg-deep) 88%
   );
 }
 
@@ -332,10 +332,10 @@ html:not([data-motion="off"]) .pill:hover svg {
 /* Paper theme: the fade turns to cream and the type gets a light halo. */
 :global(html[data-theme="light"]) .fade {
   background: linear-gradient(
-    transparent 50%,
-    rgba(242, 237, 228, 0.55) 62%,
-    rgba(242, 237, 228, 0.88) 76%,
-    var(--bg-deep) 93%
+    transparent 44%,
+    rgba(242, 237, 228, 0.45) 55%,
+    rgba(242, 237, 228, 0.86) 70%,
+    var(--bg-deep) 88%
   );
 }
 
@@ -433,8 +433,9 @@ html:not([data-motion="off"]) .pill:hover svg {
 
   .fade {
     background: linear-gradient(
-      transparent 46%,
-      rgba(11, 13, 16, 0.55) 58%,
+      transparent 38%,
+      rgba(11, 13, 16, 0.68) 50%,
+      rgba(11, 13, 16, 0.94) 62%,
       var(--bg-deep) 78%
     );
   }

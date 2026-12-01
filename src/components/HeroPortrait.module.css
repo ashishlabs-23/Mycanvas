@@ -10,13 +10,11 @@
    The cloud is measured against it, so it lands exactly where the photo sat. */
 .poster {
   position: absolute;
-  top: 26px;
+  top: 58px;
   left: 50%;
-  width: 690px;
+  width: 660px;
   aspect-ratio: 760 / 1218;
   transform: translateX(-50%);
-  -webkit-mask-image: linear-gradient(#000 52%, transparent 96%);
-  mask-image: linear-gradient(#000 52%, transparent 96%);
 }
 
 /* A soft pool of light behind the head, so the dust has something to sit in. */
@@ -50,7 +48,7 @@
 
 /* Paper theme: the same cloud, inverted into graphite ink on cream. */
 :global(html[data-theme="light"]) .canvasWrap {
-  filter: invert(1) grayscale(1) contrast(1.85) brightness(0.6);
+  filter: invert(1) grayscale(1) contrast(2.25) brightness(0.42);
 }
 
 /* Paper theme: edges dissolve into cream, never into shadow. */
@@ -98,6 +96,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* No fade: the matte is the edge. The scrim only keeps the far corners dark
+     enough for the nav to sit on. */
+  display: none;
   background:
     radial-gradient(
       70% 62% at 50% 30%,
@@ -133,8 +134,12 @@
 
 @media (max-width: 760px) {
   .poster {
-    top: 96px;
-    width: min(88vw, 400px);
+    top: 108px;
+    width: min(76vw, 340px);
+  }
+  /* Phones get fewer pixels per point, so the cloud reads heavier: pull it back. */
+  .canvasWrap {
+    filter: brightness(0.78) contrast(1.06);
   }
 
   .scrim {
