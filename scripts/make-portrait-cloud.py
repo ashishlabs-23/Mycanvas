@@ -55,12 +55,23 @@ head = 1.0 - smooth(0.50, 1.10, d_head)
 # torso falls away below the shoulders so the name sits on darkness
 vert = 1.0 - smooth(0.34, 0.66, ny)
 
-v = np.clip((a ** 0.95 - 0.01) * 1.08, 0, 1)
-body = 0.11 + 0.22 * vert
-exposure = (1.0 + 0.62 * head) * (body + head * (1.0 - body))
+# The face sits low in the photograph's range while its highlights are already
+# near white, so a plain multiply either buries it or blows it out. Instead the
+# head is remapped onto a proper range — shadows open up, the top two percent
+# still clip — and the torso keeps a straight exposure under the body falloff.
+face_toned = 0.08 + 0.92 * np.clip((a - 0.015) / 0.80, 0, 1) ** 0.62
+body_toned = np.clip(a ** 1.0 * 1.05, 0, 1)
+
+body = 0.06 + 0.15 * vert
+v = body_toned * (body + head * (1.0 - body))[..., None]
+# a soft fill from the right, because the photograph lights him only from the left
+fill = 1.0 + 0.45 * smooth(0.50, 0.78, nx)
+hair = 1.0 - 0.45 * (1.0 - smooth(0.09, 0.17, ny))      # calm the sheen on top of his hair
+v = v * (1.0 - head)[..., None] + np.clip(face_toned * fill[..., None] * hair[..., None], 0, 1) * head[..., None]
+exposure = 1.0
 
 cover = m * vignette
-out = np.clip(v * exposure[..., None] * cover[..., None], 0, 1)
+out = np.clip(v * cover[..., None], 0, 1)
 
 img = Image.fromarray((out * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.4))
 img.save(OUT, quality=93)

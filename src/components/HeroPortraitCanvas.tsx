@@ -51,7 +51,7 @@ const vertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mv;
 
     float lum = dot(aColor, vec3(0.299, 0.587, 0.114));
-    gl_PointSize = (1.55 + lum * 1.0 + push * 3.0) * uDpr;
+    gl_PointSize = (1.05 + lum * 0.3 + push * 3.0) * uDpr;
 
     vGlow = push;
     vColor = mix(aColor, vec3(1.0, 0.44, 0.18), p * 0.55);
@@ -68,7 +68,7 @@ const fragmentShader = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float alpha = smoothstep(0.5, 0.27, d) * vAlpha;
     if (alpha < 0.025) discard;
-    vec3 tint = mix(vColor * 2.0, vec3(1.0, 0.72, 0.42) * 2.4, vGlow * 0.8);
+    vec3 tint = mix(vColor * 1.45, vec3(1.0, 0.72, 0.42) * 1.8, vGlow * 0.8);
     gl_FragColor = vec4(tint, alpha);
   }
 `;
@@ -195,7 +195,7 @@ function Cloud({
     image.onload = () => {
       if (cancelled) return;
       try {
-        const width = window.innerWidth < 700 ? 250 : 430;
+        const width = window.innerWidth < 700 ? 300 : 560;
         const height = Math.round((width * image.height) / image.width);
         const canvas = document.createElement("canvas");
         canvas.width = width;
@@ -215,14 +215,19 @@ function Cloud({
             const i = (y * width + x) * 4;
             const luminance =
               (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-            if (luminance < 0.035) continue;
+            if (luminance < 0.012) continue;
+            // A sub-pixel jitter breaks the regular sampling grid, which would
+            // otherwise interfere with the screen's pixel grid and print a moiré.
+            const seed = ((127 * x + 311 * y) % 997) / 997;
+            const jitterX = (seed - 0.5) * (ratio / width) * 0.9;
+            const jitterY = (Math.sin(seed * 91.7) * 0.5) * (1 / height) * 0.9;
             positions.push(
-              (x / width - 0.5) * ratio,
-              0.5 - y / height,
+              (x / width - 0.5) * ratio + jitterX,
+              0.5 - y / height + jitterY,
               0.025 * luminance,
             );
             colors.push(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255);
-            seeds.push(((127 * x + 311 * y) % 997) / 997);
+            seeds.push(seed);
           }
         }
 
