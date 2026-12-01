@@ -133,7 +133,62 @@
   outline-offset: -4px;
 }
 
+/* A quiet plus that becomes a minus, so a vertical label reads as a control. */
+.toggle {
+  position: absolute;
+  right: 1.15rem;
+  bottom: 1.4rem;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-soft);
+  border-radius: 50%;
+  transition:
+    border-color 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out);
+}
+.toggle i {
+  position: relative;
+  display: block;
+  width: 9px;
+  height: 9px;
+}
+.toggle i::before,
+.toggle i::after {
+  content: "";
+  position: absolute;
+  background: var(--text-dim);
+  transition:
+    transform 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out);
+}
+.toggle i::before {
+  left: 0;
+  top: 4px;
+  width: 9px;
+  height: 1px;
+}
+.toggle i::after {
+  left: 4px;
+  top: 0;
+  width: 1px;
+  height: 9px;
+}
+.panel[data-active] .toggle {
+  border-color: rgba(214, 165, 106, 0.5);
+  background: rgba(214, 165, 106, 0.08);
+}
+.panel[data-active] .toggle i::before {
+  background: var(--accent);
+}
+.panel[data-active] .toggle i::after {
+  transform: scaleY(0);
+}
 @media (max-width: 900px) {
+  .toggle {
+    display: none;
+  }
   .strip {
     flex-direction: column;
   }

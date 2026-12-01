@@ -14,6 +14,7 @@ export const site = {
   githubHandle: "ashishlabs-23",
   linkedin: "https://www.linkedin.com/in/ashish-n-jun2006a/",
   linkedinHandle: "ashish-n-jun2006a",
+  resume: "/ashish-n-resume.pdf",
 } as const;
 
 export const navItems: NavItem[] = [

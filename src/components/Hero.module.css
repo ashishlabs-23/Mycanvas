@@ -266,6 +266,7 @@ html:not([data-motion="off"]) .pill:hover svg {
   display: inline-flex;
   align-items: center;
   gap: 20px;
+  min-height: 44px;
   padding-bottom: 7px;
   border-bottom: 1px solid #6e6e6e;
   font-size: 11px;
@@ -288,6 +289,37 @@ html:not([data-motion="off"]) .pill:hover svg {
   transform: translate(3px, -3px);
 }
 
+.available {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elev) 55%, transparent);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+.available:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.available svg {
+  opacity: 0.65;
+  transition: transform 0.3s var(--ease-out), opacity 0.25s;
+}
+.available:hover {
+  color: var(--accent);
+}
+.available:hover svg {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
 /* ---------- bottom line ---------- */
 .bottom {
   position: relative;
@@ -306,6 +338,7 @@ html:not([data-motion="off"]) .pill:hover svg {
 .scroll {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 16px;
   color: inherit;
   transition: color 0.2s;
@@ -330,6 +363,17 @@ html:not([data-motion="off"]) .pill:hover svg {
 }
 
 /* Paper theme: the fade turns to cream and the type gets a light halo. */
+/* Paper theme: the glass pill turns to warm cream instead of dark grey. */
+:global(html[data-theme="light"]) .pill {
+  border-color: rgba(32, 26, 18, 0.22);
+  background:
+    linear-gradient(135deg, rgba(255, 253, 247, 0.8), rgba(240, 232, 217, 0.45)),
+    rgba(255, 252, 245, 0.55);
+  color: var(--text);
+  box-shadow:
+    0 18px 40px -26px rgba(60, 45, 25, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
 :global(html[data-theme="light"]) .fade {
   background: linear-gradient(
     transparent 44%,
@@ -372,6 +416,10 @@ html:not([data-motion="off"]) .pill:hover svg {
 
   .topline {
     font-size: 7px;
+  }
+  .available {
+    font-size: 9px;
+    padding: 0 0.7rem;
   }
 
   .topline .topRight {

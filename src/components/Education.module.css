@@ -49,7 +49,6 @@
 
 .rulerNow {
   position: absolute;
-  left: 81.7%;
   top: -0.5rem;
   display: flex;
   flex-direction: column;

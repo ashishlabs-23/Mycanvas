@@ -2,46 +2,30 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, SlidersHorizontal, X } from "lucide-react";
 import { useAppearance } from "../context/Appearance";
+import type { ThemeChoice } from "../context/Appearance";
 import { useMotionPreference } from "../context/MotionPreference";
 import styles from "./Settings.module.css";
 
-/**
- * A small panel for the things a visitor might reasonably want to change:
- * the theme, whether things move, and whether the portrait is drawn at all.
- * Choices are remembered between visits.
- */
-export function Settings() {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const { theme, setTheme, portrait, setPortrait } = useAppearance();
+interface Group {
+  label: string;
+  options: { value: string; label: string }[];
+  current: string;
+  onSelect: (value: string) => void;
+}
+
+function useGroups(): Group[] {
+  const { themeChoice, setThemeChoice, portrait, setPortrait } = useAppearance();
   const { preference, setPreference } = useMotionPreference();
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    const onClick = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onClick);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onClick);
-    };
-  }, [open]);
-
-  const groups = [
+  return [
     {
       label: "Theme",
       options: [
         { value: "dark", label: "Ink" },
         { value: "light", label: "Paper" },
+        { value: "system", label: "System" },
       ],
-      current: theme,
-      onSelect: (value: string) => setTheme(value as "dark" | "light"),
+      current: themeChoice,
+      onSelect: (value: string) => setThemeChoice(value as ThemeChoice),
     },
     {
       label: "Motion",
@@ -63,6 +47,66 @@ export function Settings() {
       onSelect: (value: string) => setPortrait(value as "dust" | "off"),
     },
   ];
+}
+
+/** The three groups of choices, shared by the popover and the mobile menu. */
+export function DisplayGroups({ className }: { className?: string }) {
+  const groups = useGroups();
+  return (
+    <div className={className}>
+      {groups.map((group) => (
+        <fieldset key={group.label} className={styles.group}>
+          <legend className={styles.legend}>{group.label}</legend>
+          <div className={styles.options}>
+            {group.options.map((option) => {
+              const active = option.value === group.current;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={styles.option}
+                  data-active={active || undefined}
+                  aria-pressed={active}
+                  onClick={() => group.onSelect(option.value)}
+                >
+                  {active ? <Check size={11} strokeWidth={2.4} aria-hidden="true" /> : null}
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+      <p className={styles.note}>Saved on this device.</p>
+    </div>
+  );
+}
+
+/**
+ * The Display control in the navigation: a small panel for the things a
+ * visitor might reasonably want to change — theme, motion, and whether the
+ * portrait is drawn at all. Choices are remembered between visits.
+ */
+export function Settings() {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onClick);
+    };
+  }, [open]);
 
   return (
     <div className={styles.root} ref={rootRef}>
@@ -102,32 +146,7 @@ export function Settings() {
                 <X size={15} strokeWidth={1.7} aria-hidden="true" />
               </button>
             </div>
-
-            {groups.map((group) => (
-              <fieldset key={group.label} className={styles.group}>
-                <legend className={styles.legend}>{group.label}</legend>
-                <div className={styles.options}>
-                  {group.options.map((option) => {
-                    const active = option.value === group.current;
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className={styles.option}
-                        data-active={active || undefined}
-                        aria-pressed={active}
-                        onClick={() => group.onSelect(option.value)}
-                      >
-                        {active ? <Check size={11} strokeWidth={2.4} aria-hidden="true" /> : null}
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ))}
-
-            <p className={styles.note}>Saved on this device.</p>
+            <DisplayGroups />
           </motion.div>
         ) : null}
       </AnimatePresence>

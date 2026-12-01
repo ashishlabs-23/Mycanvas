@@ -9,7 +9,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navItems, site } from "../data/site";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { Mark } from "./Mark";
-import { Settings } from "./Settings";
+import { DisplayGroups, Settings } from "./Settings";
 import { useMotionReduced } from "../context/MotionPreference";
 import styles from "./Navigation.module.css";
 
@@ -82,7 +82,7 @@ export function Navigation() {
   }, [open]);
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-open={open || undefined}>
       <motion.div
         className={styles.progress}
         style={{ scaleX: reduceMotion ? 0 : progress }}
@@ -193,6 +193,10 @@ export function Navigation() {
             </nav>
 
             <div className={`container ${styles.overlayFoot}`}>
+              <div className={styles.overlayDisplay}>
+                <p className={styles.overlayDisplayTitle}>Display</p>
+                <DisplayGroups />
+              </div>
               <a href={`mailto:${site.email}`} className={styles.overlayEmail}>
                 {site.email}
               </a>
@@ -202,6 +206,9 @@ export function Navigation() {
                 </a>
                 <a href={site.linkedin} target="_blank" rel="noreferrer noopener">
                   LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+                <a href={site.resume} download="Ashish-N-Resume.pdf">
+                  Résumé <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </div>
             </div>

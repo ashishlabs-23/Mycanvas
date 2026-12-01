@@ -32,6 +32,14 @@ const ledger: LedgerEntry[] = [
 ];
 
 export function Education() {
+  // Where "now" sits on the 2022 → 2028 axis.
+  const axisStart = Date.UTC(2022, 5, 1);
+  const axisEnd = Date.UTC(2028, 5, 1);
+  const nowPercent = Math.min(
+    100,
+    Math.max(0, ((Date.now() - axisStart) / (axisEnd - axisStart)) * 100),
+  );
+
   return (
     <section id="education" className="section sectionRule" aria-labelledby="education-title">
       <div className="container">
@@ -50,7 +58,12 @@ export function Education() {
           <div className={styles.rulerTrack}>
             <span className={styles.rulerPu} />
             <span className={styles.rulerFill} />
-            <span className={styles.rulerNow}>
+            <span
+              className={styles.rulerNow}
+              // Positioned from the calendar rather than a hard-coded percentage,
+              // so the marker stays truthful as the years pass.
+              style={{ left: `${nowPercent}%` }}
+            >
               <span className={styles.nowDot} />
               <span className={styles.nowLabel}>Now · fifth semester</span>
             </span>

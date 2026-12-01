@@ -152,3 +152,25 @@
     width: min(86vw, 300px);
   }
 }
+
+/* Comfortable targets: 44px tall on touch, still compact on pointer devices. */
+.trigger {
+  min-height: 44px;
+}
+.option {
+  min-height: 36px;
+}
+.close {
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 760px) {
+  .option {
+    min-height: 44px;
+    padding-inline: 0.85rem;
+  }
+  .trigger {
+    width: 44px;
+    height: 44px;
+  }
+}

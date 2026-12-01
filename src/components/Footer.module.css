@@ -88,6 +88,7 @@
 .motion {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.45rem;
   align-self: flex-start;
   padding: 0.35rem 0.8rem;
@@ -110,4 +111,22 @@
 .motion[aria-pressed="true"] {
   color: var(--accent);
   border-color: rgba(214, 165, 106, 0.35);
+}
+
+.footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.resume {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--line-strong);
+}
+.resume:hover {
+  color: var(--accent);
 }

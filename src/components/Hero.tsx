@@ -1,11 +1,12 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileDown } from "lucide-react";
 import { useMotionReduced } from "../context/MotionPreference";
 import { HeroPortrait } from "./HeroPortrait";
 import { KineticName } from "./KineticName";
 import { Magnetic } from "./Magnetic";
 import { Clock } from "./Clock";
+import { site } from "../data/site";
 import styles from "./Hero.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -21,6 +22,8 @@ export function Hero() {
   });
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -110]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.1]);
+  // The footer line must not surface above the nav pill as the hero leaves.
+  const bottomOpacity = useTransform(scrollYProgress, [0, 0.06, 0.14], [1, 0.5, 0]);
   const frameY = useTransform(scrollYProgress, [0, 1], [0, -40]);
 
   const rise = (delay: number) =>
@@ -43,10 +46,11 @@ export function Hero() {
         style={reduceMotion ? undefined : { y: frameY }}
       >
         <motion.div className={styles.topline} {...rise(0.1)}>
-          <span>
+          <a href="#contact" className={styles.available} data-cursor="">
             <i className={styles.liveDot} aria-hidden="true" />
-            Third-year Computer Science
-          </span>
+            Open to internship conversations
+            <ArrowUpRight size={11} strokeWidth={2} aria-hidden="true" />
+          </a>
           <span className={styles.topRight}>
             <Clock />
             <span className={styles.topSep} aria-hidden="true" />
@@ -92,11 +96,24 @@ export function Hero() {
                   <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden="true" />
                 </a>
               </Magnetic>
+              <a
+                className={styles.textLink}
+                href={site.resume}
+                download="Ashish-N-Resume.pdf"
+                data-cursor=""
+              >
+                Résumé
+                <FileDown size={14} strokeWidth={1.9} aria-hidden="true" />
+              </a>
             </div>
           </motion.div>
         </motion.div>
 
-        <motion.div className={styles.bottom} {...rise(0.72)}>
+        <motion.div
+          className={styles.bottom}
+          {...rise(0.72)}
+          style={reduceMotion ? undefined : { opacity: bottomOpacity }}
+        >
           <a href="#about" className={styles.scroll} data-cursor="">
             <span className={styles.scrollLine} aria-hidden="true" />
             Scroll to discover

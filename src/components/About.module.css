@@ -104,6 +104,7 @@
 .glanceLink a {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.35rem;
   font-size: 0.75rem;
   color: var(--accent);

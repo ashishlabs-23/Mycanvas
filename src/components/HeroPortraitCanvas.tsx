@@ -196,8 +196,13 @@ function Cloud({
     image.onload = () => {
       if (cancelled) return;
       try {
-        // One sample per source pixel: the face needs the density to read.
-        const width = window.innerWidth < 700 ? 440 : 760;
+        // One sample per source pixel on capable hardware; on a low-core or
+        // low-memory device we halve the sample so the cloud stays smooth.
+        const cores = navigator.hardwareConcurrency ?? 8;
+        const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+        const modest = cores <= 4 || memory <= 4;
+        const phone = window.innerWidth < 700;
+        const width = phone ? (modest ? 300 : 440) : modest ? 520 : 760;
         const height = Math.round((width * image.height) / image.width);
         const canvas = document.createElement("canvas");
         canvas.width = width;
@@ -284,7 +289,7 @@ export default function HeroPortraitCanvas({
     <div ref={hostRef} style={{ position: "absolute", inset: 0 }}>
       <Canvas
         camera={{ position: [0, 0, 3], fov: 45 }}
-        dpr={[1, 2]}
+        dpr={[1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         frameloop={active ? "always" : "never"}
       >

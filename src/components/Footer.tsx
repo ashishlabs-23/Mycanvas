@@ -40,6 +40,9 @@ export function Footer() {
             {reduced ? "Turn motion on" : "Pause motion"}
           </button>
           <p className={styles.copy}>© 2026 {site.name}. Built and maintained by me.</p>
+          <a href={site.resume} className={styles.resume} download="Ashish-N-Resume.pdf">
+            Résumé
+          </a>
           <a href="#top" className={styles.top}>
             Back to top
             <ArrowUp size={14} strokeWidth={1.8} aria-hidden="true" />

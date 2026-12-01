@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowUpRight, Check, Copy, FileText } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
 import { site } from "../data/site";
 import { Reveal } from "./Reveal";
@@ -81,6 +81,20 @@ export function Contact() {
                 <ArrowUpRight size={18} strokeWidth={1.6} className={styles.arrow} aria-hidden="true" />
               </a>
 
+              <a
+                href={site.resume}
+                download="Ashish-N-Resume.pdf"
+                className={styles.card}
+              >
+                <span className={styles.cardIcon} aria-hidden="true">
+                  <FileText size={20} strokeWidth={1.6} />
+                </span>
+                <span className={styles.cardCopy}>
+                  <span className={styles.cardLabel}>Résumé</span>
+                  <span className={styles.cardHandle}>One page · PDF</span>
+                </span>
+                <ArrowUpRight size={18} strokeWidth={1.6} className={styles.arrow} aria-hidden="true" />
+              </a>
               <a
                 href={site.linkedin}
                 target="_blank"

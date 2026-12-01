@@ -1,56 +1,26 @@
-import { useRef, useState } from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { useState } from "react";
 import { ArrowDownRight } from "lucide-react";
 import type { Project } from "../data/projects";
-import { ProjectVisual } from "./ProjectVisual";
-import { useMotionReduced } from "../context/MotionPreference";
 import styles from "./WorkIndex.module.css";
-
 interface WorkIndexProps {
   projects: Project[];
 }
-
 /**
  * The project index behaves like a printed contents page that answers the
- * pointer: rows of oversized titles on hairline rules, with the hovered
- * project's artwork trailing the cursor on a spring.
+ * pointer: rows of oversized titles on hairline rules, each carrying a small
+ * plate of its own artwork, with the hovered row lifting and its siblings
+ * receding. The plate replaces the old cursor-following preview so phones and
+ * keyboard users get the same visual.
  */
 export function WorkIndex({ projects }: WorkIndexProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const reduceMotion = useMotionReduced();
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const x = useSpring(pointerX, { stiffness: 260, damping: 28, mass: 0.55 });
-  const y = useSpring(pointerY, { stiffness: 260, damping: 28, mass: 0.55 });
-  const listRef = useRef<HTMLOListElement>(null);
-
-  const active = projects.find((project) => project.id === activeId) ?? null;
-
-  const track = (clientX: number, clientY: number) => {
-    pointerX.set(clientX);
-    pointerY.set(clientY);
-  };
-
-  const followRow = (element: HTMLElement) => {
-    const rect = element.getBoundingClientRect();
-    pointerX.jump(rect.right - rect.width * 0.22);
-    pointerY.jump(rect.top + rect.height / 2);
-  };
-
   return (
-    <div
-      className={styles.wrap}
-      onPointerMove={(event) => {
-        if (event.pointerType === "mouse") track(event.clientX, event.clientY);
-      }}
-      onPointerLeave={() => setActiveId(null)}
-    >
+    <div className={styles.wrap} onPointerLeave={() => setActiveId(null)}>
       <div className={styles.captionRow} aria-hidden="true">
         <span>Index</span>
         <span>Status</span>
       </div>
-
-      <ol className={styles.list} ref={listRef} data-active={activeId ?? undefined}>
+      <ol className={styles.list} data-active={activeId ?? undefined}>
         {projects.map((project) => {
           const isActive = project.id === activeId;
           return (
@@ -59,13 +29,13 @@ export function WorkIndex({ projects }: WorkIndexProps) {
                 href={`#project-${project.id}`}
                 className={styles.row}
                 onPointerEnter={() => setActiveId(project.id)}
-                onFocus={(event) => {
-                  setActiveId(project.id);
-                  followRow(event.currentTarget);
-                }}
+                onFocus={() => setActiveId(project.id)}
                 onBlur={() => setActiveId(null)}
               >
                 <span className={styles.num}>{project.index}</span>
+                <span className={styles.thumb} aria-hidden="true">
+                  <span className={styles.monogram}>{project.name.slice(0, 1)}</span>
+                </span>
                 <span className={styles.name}>{project.name}</span>
                 <span className={styles.meta}>{project.summary.split(".")[0]}.</span>
                 <span className={styles.status}>
@@ -80,26 +50,6 @@ export function WorkIndex({ projects }: WorkIndexProps) {
           );
         })}
       </ol>
-
-      <motion.div
-        className={styles.preview}
-        aria-hidden="true"
-        style={{ x, y }}
-        initial={false}
-        animate={{
-          opacity: active ? 1 : 0,
-          scale: active ? 1 : 0.92,
-          rotate: active ? (reduceMotion ? 0 : -3) : 0,
-        }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className={styles.previewArt}>
-          {active ? <ProjectVisual kind={active.visual} /> : null}
-        </div>
-        <span className={styles.previewLabel}>
-          {active ? active.name : ""}
-        </span>
-      </motion.div>
     </div>
   );
 }

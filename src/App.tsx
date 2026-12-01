@@ -22,7 +22,7 @@ export default function App() {
       </a>
       <Cursor />
       <Navigation />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <About />
         <Journey />

@@ -124,6 +124,9 @@ export function Beyond() {
                       <span className={styles.icon}>
                         <BeyondIcon kind={item.id} />
                       </span>
+                      <span className={styles.toggle} aria-hidden="true">
+                        <i />
+                      </span>
                       <span className={styles.vTitle}>{item.title}</span>
                       <span className={styles.hTitle} aria-hidden="true">
                         {item.title}
