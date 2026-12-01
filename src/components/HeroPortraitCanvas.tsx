@@ -51,7 +51,7 @@ const vertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mv;
 
     float lum = dot(aColor, vec3(0.299, 0.587, 0.114));
-    gl_PointSize = (0.85 + lum * 0.35 + push * 3.0) * uDpr;
+    gl_PointSize = (0.85 + lum * 0.35 + push * 1.6) * uDpr;
 
     vGlow = push;
     vColor = mix(aColor, vec3(1.0, 0.44, 0.18), p * 0.55);
@@ -69,7 +69,7 @@ const fragmentShader = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float alpha = smoothstep(0.5, 0.27, d) * vAlpha;
     if (alpha < 0.025) discard;
-    vec3 tint = mix(vColor * 1.18, vec3(1.0, 0.72, 0.42) * 1.8, vGlow * 0.8);
+    vec3 tint = mix(vColor * 1.18, vec3(1.0, 0.68, 0.4) * 1.25, vGlow * 0.5);
     gl_FragColor = vec4(tint, alpha);
   }
 `;
@@ -90,6 +90,7 @@ function Points({
   const reduceMotion = useMotionReduced();
   const pointer = useThree((state) => state.pointer);
   const fired = useRef(false);
+  const hovering = useRef(false);
   const anchor = useRef({ height: 0, top: 0 });
 
   const material = useMemo(
@@ -127,6 +128,25 @@ function Points({
   }, []);
 
   useEffect(() => () => material.dispose(), [material]);
+  // The glow follows the cursor only while it is actually over the canvas;
+  // otherwise it froze at the last hovered point and burned a gold patch
+  // into the hair whenever the pointer moved off to the nav.
+  useEffect(() => {
+    const el = gl.domElement;
+    const enter = () => (hovering.current = true);
+    const leave = () => (hovering.current = false);
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("pointermove", enter);
+    el.addEventListener("pointerleave", leave);
+    window.addEventListener("pointerout", (event) => {
+      if (!event.relatedTarget) hovering.current = false;
+    });
+    return () => {
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("pointermove", enter);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [gl]);
 
   useFrame((state, delta) => {
     const node = points.current;
@@ -170,7 +190,7 @@ function Points({
     );
     uniforms.uPointerStrength.value = THREE.MathUtils.damp(
       uniforms.uPointerStrength.value,
-      reduceMotion || state.pointer.x === 0 && state.pointer.y === 0 ? 0 : 1,
+      reduceMotion || !hovering.current ? 0 : 1,
       4,
       delta,
     );

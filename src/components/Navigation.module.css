@@ -13,7 +13,7 @@
 
 .bar {
   pointer-events: auto;
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   height: 68px;
   padding: 0 22px 0 28px;
@@ -47,10 +47,11 @@
   height: 100%;
   padding: 0;
   max-width: none;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: clamp(0.75rem, 1.6vw, 2rem);
 }
 
 .brand {
@@ -85,6 +86,7 @@
 
 .navList {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: clamp(0.1rem, 0.5vw, 0.35rem);
 }
@@ -94,8 +96,9 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.35rem;
-  padding: 14px 16px;
+  padding: 14px clamp(10px, 1.15vw, 16px);
   border-radius: 12px;
+  white-space: nowrap;
   font-size: 0.75rem;
   letter-spacing: 0.006em;
   color: #d5d0c8;
@@ -156,8 +159,9 @@
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0 18px;
-  margin-left: 24px;
+  padding: 0 clamp(14px, 1.2vw, 18px);
+  margin-left: clamp(10px, 1.4vw, 24px);
+  flex-shrink: 0;
   border: 1px solid rgba(241, 231, 213, 0.28);
   border-radius: 13px;
   background: linear-gradient(
@@ -324,6 +328,27 @@
 
   .menuButton {
     display: none;
+  }
+}
+
+/* Between the mobile menu and a roomy desktop, seven links plus the Display
+   trigger and the CTA overflowed the pill; this tier keeps them inside it. */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .navLink {
+    padding: 14px 9px;
+    font-size: 0.6875rem;
+  }
+
+  .navIndex {
+    display: none;
+  }
+
+  .brandName {
+    font-size: 1.375rem;
+  }
+
+  .inner {
+    gap: 0.75rem;
   }
 }
 
