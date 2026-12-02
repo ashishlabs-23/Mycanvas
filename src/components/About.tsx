@@ -30,24 +30,26 @@ export function About() {
             <ScrollText
               className={styles.statement}
               accent="understand"
-              text="There was a computer at home for as long as I can remember. My mother was a computer instructor, so the machine was never really a mystery — more a thing I wanted to open up and understand. That is still roughly how I approach software."
+              text="There was a computer at home for as long as I can remember. My mother was a computer instructor, so the machine was never really a mystery — it was an invitation to look closer, take things apart and understand how they worked. That instinct still shapes the way I build software today."
             />
             <Reveal delay={0.08}>
               <div className={styles.columns}>
                 <p>
-                  School in Kollegal was mathematics first — my favourite subject — with drawing,
-                  cricket at the ground nearby and free-style dance classes filling the rest. Then
-                  came two years in the hostel at Srirangapatna Cambridge PU College, working
-                  towards a medical seat, with most of those activities falling away and badminton
-                  taking their place. The medical seat did not come; KCET brought me to RNSIT for
-                  Computer Science instead.
+                  School in Kollegal gave me an early mix of mathematics, drawing, cricket and
+                  freestyle dance. Two years in the hostel at Srirangapatna Cambridge PU College
+                  taught me something different: how to stay focused, adapt when plans change and
+                  keep moving forward. I had been working towards a medical seat; when that path
+                  changed, KCET brought me to RNSIT and Computer Science — a direction that fits
+                  the way I naturally think: curious, analytical and eager to build.
                 </p>
                 <p>
-                  Now I am in my third year at RNS Institute of Technology, in the fifth semester,
-                  building projects to find out how software behaves outside a classroom. I like
-                  problems that take a while, and I would rather ship something{" "}
+                  Now, in my third year and fifth semester at RNS Institute of Technology, I am
+                  turning that curiosity into working projects and learning how software behaves
+                  beyond the classroom. I like problems that take a while, ideas that reward
+                  patience and products that are useful to real people. I would rather ship
+                  something{" "}
                   <strong className="accentText">honest</strong> than something that only looks
-                  impressive.
+                  impressive — and every project is a chance to make the next one sharper.
                 </p>
               </div>
             </Reveal>
