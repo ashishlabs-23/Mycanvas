@@ -54,7 +54,13 @@ const vertexShader = /* glsl */ `
     gl_PointSize = (0.85 + lum * 0.35 + push * 1.6) * uDpr;
 
     vGlow = push;
-    vColor = mix(aColor, vec3(1.0, 0.44, 0.18), p * 0.55);
+    // The reference treatment is a restrained neutral halftone, not a warm
+    // colour photograph. Keep the source luminance for facial detail, remove
+    // the yellow skin/hair cast, and reserve warmth for the scroll dissolve.
+    float sourceLuma = dot(aColor, vec3(0.299, 0.587, 0.114));
+    vec3 neutral = vec3(sourceLuma * 0.96);
+    vec3 dustWarm = vec3(sourceLuma * 1.0, sourceLuma * 0.84, sourceLuma * 0.64);
+    vColor = mix(neutral, dustWarm, p * 0.12);
     // No fade anywhere: the face has to survive the trip to the screen.
     vAlpha = 1.0 - p * 0.35;
   }
@@ -69,7 +75,7 @@ const fragmentShader = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float alpha = smoothstep(0.5, 0.27, d) * vAlpha;
     if (alpha < 0.025) discard;
-    vec3 tint = mix(vColor * 1.18, vec3(1.0, 0.68, 0.4) * 1.25, vGlow * 0.5);
+    vec3 tint = mix(vColor * 1.08, vec3(1.0, 0.76, 0.5) * 1.12, vGlow * 0.28);
     gl_FragColor = vec4(tint, alpha);
   }
 `;

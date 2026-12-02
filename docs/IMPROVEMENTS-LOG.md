@@ -4,6 +4,10 @@ Repo: /home/ubuntu/ashishfolio (Manus project wdp_996e1038b8a7b855f43b9f34)
 Live: https://mycanvas.manus.space · GitHub: ashishlabs-23/Mycanvas (remote `github`) · mirror /home/ubuntu/ashish-portfolio (remote `origin`)
 Last published commit before this pass: b4ff759.
 
+## Hero portrait invariant
+
+Keep the hero portrait in the supplied reference treatment even when the source image changes: a centered neutral charcoal/ivory halftone with the complete head and face readable, natural shoulder fade into the background, restrained rest-state brightness, and no gold or colored patch. `HeroPortraitCanvas.tsx` owns this luminance-first grayscale conversion; future portrait assets must not bypass it.
+
 ## Bugs found by the functional sweep (Playwright, desktop + mobile)
 
 1. **CRITICAL — mobile menu was dead.** `.header` sets `pointer-events: none`; only `.bar` re-enabled it, so `#mobile-menu` (a child of header) inherited `none`. Every menu link was unclickable by pointer. Fixed with `.overlay { pointer-events: auto; }`.
