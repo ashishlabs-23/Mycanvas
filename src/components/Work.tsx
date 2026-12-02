@@ -15,7 +15,7 @@ export function Work() {
       <div className="container">
         <SectionHeading
           index="03"
-          label="Selected work"
+          label="Selected projects"
           title={<span id="work-title">Built to be used, not just shown.</span>}
           lede="Each project started with a real problem or a question I wanted answered. The status on every card is current — including the parts that are still open."
           aside="03 featured · 01 experiment"

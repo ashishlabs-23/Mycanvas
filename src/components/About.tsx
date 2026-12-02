@@ -27,6 +27,15 @@ export function About() {
         <div className={styles.grid}>
 
           <div className={styles.copy}>
+            <div className={styles.professionalSummary}>
+              <span className={styles.summaryLabel}>Summary</span>
+              <p>
+                Ashish N is a third-year, fifth-semester B.Tech Computer Science student at RNS
+                Institute of Technology, graduating in 2028. He is building web applications and
+                experimenting with research-oriented projects, including SplitSpace, BTCognitive,
+                and Excerpt.
+              </p>
+            </div>
             <ScrollText
               className={styles.statement}
               accent="understand"
