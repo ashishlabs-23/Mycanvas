@@ -16,7 +16,7 @@ export const beyondCode: BeyondItem[] = [
   {
     id: "travel",
     title: "Travel",
-    body: "Seeing new places keeps me curious. I enjoy meeting people, listening to how they see the world, and letting unfamiliar surroundings change the way I think.",
+    body: "I have travelled across much of South India, and also visited Maharashtra and Goa. Seeing new places keeps me curious: I enjoy meeting people, listening to how they see the world, and finding the next place I want to explore.",
   },
   {
     id: "cricket",
