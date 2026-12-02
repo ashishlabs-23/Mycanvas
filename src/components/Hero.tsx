@@ -79,8 +79,8 @@ export function Hero() {
 
           <motion.div className={styles.description} {...rise(0.62)}>
             <p>
-              Third-year computer science student at RNSIT, Bengaluru. I build useful web tools
-              with React and TypeScript.
+              Third-year computer science student at RNSIT, Bengaluru. I am curious by nature,
+              enjoy connecting with people, and like travelling to see new places.
             </p>
 
             <div className={styles.actions}>

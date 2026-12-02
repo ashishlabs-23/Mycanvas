@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Footprints, PencilLine, Sigma } from "lucide-react";
+import { Footprints, MapPin, PencilLine, Sigma } from "lucide-react";
 import { beyondCode, type BeyondIcon as BeyondIconName } from "../data/beyond";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
@@ -79,6 +79,8 @@ function BeyondIcon({ kind }: { kind: BeyondIconName }) {
       return <PencilLine {...common} aria-hidden="true" />;
     case "mathematics":
       return <Sigma {...common} aria-hidden="true" />;
+    case "travel":
+      return <MapPin {...common} aria-hidden="true" />;
   }
 }
 
@@ -93,7 +95,7 @@ export function Beyond() {
           label="Beyond code"
           title={<span id="beyond-title">The rest of the day.</span>}
           lede="Not everything happens at a keyboard. These are the things that kept me curious long before Computer Science did."
-          aside="Dance · Cricket · Badminton · Drawing · Mathematics"
+          aside="Travel · Cricket · Badminton · Drawing · Mathematics · Dance"
         />
       </div>
 

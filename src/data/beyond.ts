@@ -1,4 +1,10 @@
-export type BeyondIcon = "dance" | "cricket" | "badminton" | "drawing" | "mathematics";
+export type BeyondIcon =
+  | "travel"
+  | "cricket"
+  | "badminton"
+  | "drawing"
+  | "mathematics"
+  | "dance";
 
 export interface BeyondItem {
   id: BeyondIcon;
@@ -8,9 +14,9 @@ export interface BeyondItem {
 
 export const beyondCode: BeyondItem[] = [
   {
-    id: "dance",
-    title: "Dance",
-    body: "Western / free-style dance, learned through classes at a dedicated academy. I took part in around five or six competitions — participation, and the certificates that came with it, is what I can claim. It stopped during the PU years, when hostel life took over the schedule.",
+    id: "travel",
+    title: "Travel",
+    body: "Seeing new places keeps me curious. I enjoy meeting people, listening to how they see the world, and letting unfamiliar surroundings change the way I think.",
   },
   {
     id: "cricket",
@@ -31,5 +37,10 @@ export const beyondCode: BeyondItem[] = [
     id: "mathematics",
     title: "Mathematics",
     body: "My favourite subject at school. The habit of working a problem until it makes sense stayed with me and shows up in how I approach code.",
+  },
+  {
+    id: "dance",
+    title: "Dance",
+    body: "Western / free-style dance, learned through classes at a dedicated academy. I took part in around five or six competitions — participation, and the certificates that came with it, is what I can claim. It stopped during the PU years, when hostel life took over the schedule, and I have not been practising regularly for a while.",
   },
 ];
