@@ -74,13 +74,13 @@ export function Hero() {
           style={reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }}
         >
           <h1 id="hero-title" className={styles.name}>
-            <KineticName first="Ashish" last="N." delay={0.22} />
+            <KineticName first="Ashish" last="N" delay={0.22} />
           </h1>
 
           <motion.div className={styles.description} {...rise(0.62)}>
             <p>
-              Third-year computer science at RNSIT, Bengaluru. I build for the web with React
-              and TypeScript — small tools, built properly.
+              Third-year computer science student at RNSIT, Bengaluru. I build useful web tools
+              with React and TypeScript.
             </p>
 
             <div className={styles.actions}>
