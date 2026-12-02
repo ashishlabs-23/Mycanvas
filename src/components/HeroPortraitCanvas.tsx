@@ -54,13 +54,14 @@ const vertexShader = /* glsl */ `
     gl_PointSize = (0.85 + lum * 0.35 + push * 1.6) * uDpr;
 
     vGlow = push;
-    // The reference treatment is a restrained neutral halftone, not a warm
-    // colour photograph. Keep the source luminance for facial detail, remove
-    // the yellow skin/hair cast, and reserve warmth for the scroll dissolve.
+    // The reference treatment is a restrained halftone, not a warm colour
+    // photograph. Keep the source luminance for facial detail, then bring back
+    // a small amount of desaturated source colour so skin and cloth separate.
     float sourceLuma = dot(aColor, vec3(0.299, 0.587, 0.114));
     vec3 neutral = vec3(sourceLuma * 0.96);
+    vec3 mutedSource = mix(vec3(sourceLuma), aColor, 0.26);
     vec3 dustWarm = vec3(sourceLuma * 1.0, sourceLuma * 0.84, sourceLuma * 0.64);
-    vColor = mix(neutral, dustWarm, p * 0.12);
+    vColor = mix(mix(neutral, mutedSource, 0.55), dustWarm, p * 0.08);
     // No fade anywhere: the face has to survive the trip to the screen.
     vAlpha = 1.0 - p * 0.35;
   }
@@ -75,7 +76,7 @@ const fragmentShader = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float alpha = smoothstep(0.5, 0.27, d) * vAlpha;
     if (alpha < 0.025) discard;
-    vec3 tint = mix(vColor * 1.08, vec3(1.0, 0.76, 0.5) * 1.12, vGlow * 0.28);
+    vec3 tint = mix(vColor * 1.15, vec3(1.0, 0.76, 0.5) * 1.12, vGlow * 0.24);
     gl_FragColor = vec4(tint, alpha);
   }
 `;

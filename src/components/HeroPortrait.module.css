@@ -11,7 +11,7 @@
 .poster {
   position: absolute;
   top: 58px;
-  left: 50%;
+  left: calc(50% - 10px);
   width: 660px;
   aspect-ratio: 760 / 1218;
   transform: translateX(-50%);
@@ -21,7 +21,7 @@
 .glow {
   position: absolute;
   top: 8%;
-  left: 50%;
+  left: calc(50% - 10px);
   width: min(58vw, 620px);
   aspect-ratio: 1;
   transform: translateX(-50%);
