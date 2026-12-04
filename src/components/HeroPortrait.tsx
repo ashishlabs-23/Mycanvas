@@ -4,8 +4,8 @@ import styles from "./HeroPortrait.module.css";
 
 const SOURCE = "/images/portrait-cloud.jpg";
 
-/* three.js is roughly two thirds of the JavaScript on this page. The photograph
-   paints immediately; the point cloud is fetched only once the browser is idle. */
+/* The portrait renderer is non-critical. The photograph paints immediately; the
+   focused Three.js point-cloud module is fetched only once the browser is idle. */
 const HeroPortraitCanvas = lazy(() => import("./HeroPortraitCanvas"));
 
 export function HeroPortrait() {
