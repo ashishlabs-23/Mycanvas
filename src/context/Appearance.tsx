@@ -72,14 +72,32 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.dataset.themeChoice = themeChoice;
-    // Browser chrome, scrollbars and form controls follow the real theme.
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute("content", theme === "light" ? "#f2ede4" : "#0B0D10");
-    const schemeMeta = document.querySelector('meta[name="color-scheme"]');
-    if (schemeMeta) schemeMeta.setAttribute("content", theme === "light" ? "light" : "dark");
-    write(THEME_KEY, themeChoice);
+    const applyTheme = () => {
+      root.dataset.theme = theme;
+      root.dataset.themeChoice = themeChoice;
+      // Browser chrome, scrollbars and form controls follow the real theme.
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", theme === "light" ? "#f2ede4" : "#0B0D10");
+      const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+      if (schemeMeta) schemeMeta.setAttribute("content", theme === "light" ? "light" : "dark");
+      write(THEME_KEY, themeChoice);
+    };
+
+    // Cross-fade the old and new document snapshots where supported. Older
+    // browsers still receive the CSS color transition on the root/body.
+    type ViewTransitionDocument = Document & {
+      startViewTransition?: (update: () => void) => { finished: Promise<void> };
+    };
+    const transitionDocument = document as ViewTransitionDocument;
+    if (root.dataset.theme && root.dataset.theme !== theme && transitionDocument.startViewTransition) {
+      try {
+        transitionDocument.startViewTransition(applyTheme);
+      } catch {
+        applyTheme();
+      }
+    } else {
+      applyTheme();
+    }
   }, [theme, themeChoice]);
 
   useEffect(() => {

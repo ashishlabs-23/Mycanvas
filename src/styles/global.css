@@ -41,6 +41,38 @@ body {
   transition: background-color 280ms var(--ease-out), color 280ms var(--ease-out);
 }
 
+/* Modern browsers cross-fade the old and new theme snapshots instead of
+   flashing between two large palettes. The body transition remains the
+   fallback for browsers without View Transitions. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(root) {
+  animation-name: theme-out;
+}
+
+::view-transition-new(root) {
+  animation-name: theme-in;
+}
+
+@keyframes theme-out {
+  to { opacity: 0; }
+}
+
+@keyframes theme-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+}
+
 /* Ambient light: a warm wash top-right, a cold depth bottom-left */
 body::before {
   content: "";
