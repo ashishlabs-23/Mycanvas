@@ -33,6 +33,34 @@
   display: inline;
 }
 
+.themeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--bg-elev) 70%, transparent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.themeToggle:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--bg-elev-2);
+}
+
+.themeToggleLabel {
+  line-height: 1;
+}
+
 .panel {
   position: absolute;
   top: calc(100% + 12px);
@@ -186,5 +214,14 @@
   .trigger {
     width: 44px;
     height: 44px;
+  }
+
+  .themeToggle {
+    width: 44px;
+    padding: 0;
+  }
+
+  .themeToggleLabel {
+    display: none;
   }
 }

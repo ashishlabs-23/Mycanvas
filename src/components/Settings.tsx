@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, SlidersHorizontal, X } from "lucide-react";
+import { Check, Moon, SlidersHorizontal, Sun, X } from "lucide-react";
 import { useAppearance } from "../context/Appearance";
 import type { ThemeChoice } from "../context/Appearance";
 import { useMotionPreference } from "../context/MotionPreference";
@@ -79,6 +79,26 @@ export function DisplayGroups({ className }: { className?: string }) {
       ))}
       <p className={styles.note}>Saved on this device.</p>
     </div>
+  );
+}
+
+/** A fast, always-understandable switch between the two explicit themes. */
+export function ThemeToggle({ className }: { className?: string }) {
+  const { theme, setThemeChoice } = useAppearance();
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  const Icon = theme === "dark" ? Sun : Moon;
+
+  return (
+    <button
+      type="button"
+      className={`${styles.themeToggle} ${className ?? ""}`}
+      aria-label={`Switch to ${nextTheme} mode`}
+      title={`Switch to ${nextTheme} mode`}
+      onClick={() => setThemeChoice(nextTheme)}
+    >
+      <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
+      <span className={styles.themeToggleLabel}>{theme === "dark" ? "Light" : "Dark"}</span>
+    </button>
   );
 }
 

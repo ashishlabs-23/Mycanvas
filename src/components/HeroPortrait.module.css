@@ -80,10 +80,24 @@
   );
 }
 
+:global(html[data-theme="light"]) .canvasWrap {
+  filter:
+    invert(1)
+    grayscale(1)
+    contrast(2.25)
+    brightness(0.42)
+    drop-shadow(0 0 1px rgba(168, 112, 47, 0.42))
+    drop-shadow(0 0 15px rgba(86, 64, 35, 0.14));
+}
+
 .canvasWrap {
   position: absolute;
   inset: 0;
   opacity: 0;
+  /* Define the actual point-cloud silhouette, not a rectangular photo frame. */
+  filter:
+    drop-shadow(0 0 1px rgba(214, 165, 106, 0.38))
+    drop-shadow(0 0 15px rgba(214, 165, 106, 0.12));
   transition: opacity 900ms var(--ease-out);
 }
 
@@ -139,7 +153,11 @@
   }
   /* Phones get fewer pixels per point, so the cloud reads heavier: pull it back. */
   .canvasWrap {
-    filter: brightness(0.9) contrast(1.04);
+    filter:
+      brightness(0.9)
+      contrast(1.04)
+      drop-shadow(0 0 1px rgba(214, 165, 106, 0.38))
+      drop-shadow(0 0 12px rgba(214, 165, 106, 0.12));
   }
 
   .scrim {

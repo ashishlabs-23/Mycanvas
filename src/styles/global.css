@@ -38,6 +38,7 @@ body {
      and silently breaks every position: sticky on the page. */
   overflow-x: clip;
   min-height: 100vh;
+  transition: background-color 280ms var(--ease-out), color 280ms var(--ease-out);
 }
 
 /* Ambient light: a warm wash top-right, a cold depth bottom-left */
