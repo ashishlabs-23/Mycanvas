@@ -139,7 +139,7 @@
   }
   /* Phones get fewer pixels per point, so the cloud reads heavier: pull it back. */
   .canvasWrap {
-    filter: brightness(0.78) contrast(1.06);
+    filter: brightness(0.9) contrast(1.04);
   }
 
   .scrim {

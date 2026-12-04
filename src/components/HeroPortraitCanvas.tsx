@@ -58,8 +58,11 @@ const vertexShader = /* glsl */ `
     // photograph. Keep the source luminance for facial detail, then bring back
     // a small amount of desaturated source colour so skin and cloth separate.
     float sourceLuma = dot(aColor, vec3(0.299, 0.587, 0.114));
-    vec3 neutral = vec3(sourceLuma * 0.96);
-    vec3 mutedSource = mix(vec3(sourceLuma), aColor, 0.26);
+    // Lift shadows and facial midtones so the eyes, nose and mouth remain
+    // readable instead of sinking into the charcoal background.
+    float liftedLuma = pow(clamp(sourceLuma, 0.0, 1.0), 0.72);
+    vec3 neutral = vec3(liftedLuma * 1.02);
+    vec3 mutedSource = mix(vec3(liftedLuma), aColor, 0.18);
     vec3 dustWarm = vec3(sourceLuma * 1.0, sourceLuma * 0.84, sourceLuma * 0.64);
     vColor = mix(mix(neutral, mutedSource, 0.55), dustWarm, p * 0.08);
     // No fade anywhere: the face has to survive the trip to the screen.
