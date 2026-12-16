@@ -74,8 +74,10 @@ const vertexShader = /* glsl */ `
     vColor = mix(mix(neutral, mutedSource, 0.55), dustWarm, p * 0.08);
     // Light mode inverts the cloud into graphite. Lift the face source-side so
     // its features become a readable dark form after that inversion.
-    vec3 faceContrast = max(vColor, vec3(0.72));
-    vColor = mix(vColor, faceContrast, uLightMode * aFaceWeight * 0.7);
+    // Lift facial midtones with a curve rather than a flat floor, preserving
+    // the tonal differences that describe the glasses, nose, cheeks, and jaw.
+    vec3 faceContrast = pow(clamp(vColor, 0.0, 1.0), vec3(0.52));
+    vColor = mix(vColor, faceContrast, uLightMode * aFaceWeight * 0.82);
     float lightModeAlpha = mix(0.42, 1.0, aFaceWeight);
     vAlpha = (1.0 - p * 0.35) * mix(1.0, lightModeAlpha, uLightMode);
   }
