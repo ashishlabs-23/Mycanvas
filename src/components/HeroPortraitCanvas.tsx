@@ -155,7 +155,16 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
     for (let x = 0; x < width; x += 1) {
       const i = (y * width + x) * 4;
       const luminance = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-      if (luminance < 0.02) continue;
+      const normalizedX = x / width;
+      const normalizedY = y / height;
+      // The source has near-black facial midtones that disappear after the
+      // light-theme inversion. Give only the face ellipse a quiet minimum
+      // density; the surrounding background still keeps its natural threshold.
+      const faceDistance =
+        ((normalizedX - 0.515) / 0.205) ** 2 + ((normalizedY - 0.32) / 0.19) ** 2;
+      const isFaceRegion = faceDistance < 1;
+      const sampledLuminance = isFaceRegion ? Math.max(luminance, 0.045) : luminance;
+      if (sampledLuminance < 0.02) continue;
 
       const seed = ((127 * x + 311 * y) % 997) / 997;
       const seedY = ((211 * x + 97 * y) % 991) / 991;
@@ -166,7 +175,12 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
         0.5 - y / height + jitterY,
         0.025 * luminance,
       );
-      colors.push(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255);
+      const isLiftedFacePixel = isFaceRegion && luminance < 0.045;
+      colors.push(
+        isLiftedFacePixel ? sampledLuminance : data[i] / 255,
+        isLiftedFacePixel ? sampledLuminance : data[i + 1] / 255,
+        isLiftedFacePixel ? sampledLuminance : data[i + 2] / 255,
+      );
       seeds.push(seed);
     }
   }
