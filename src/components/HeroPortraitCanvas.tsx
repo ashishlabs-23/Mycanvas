@@ -26,10 +26,12 @@ const SOURCE = "/images/portrait-cloud.jpg";
 const vertexShader = /* glsl */ `
   attribute vec3 aColor;
   attribute float aSeed;
+  attribute float aFaceWeight;
   uniform float uTime;
   uniform float uProgress;
   uniform float uScale;
   uniform float uDpr;
+  uniform float uLightMode;
   uniform vec2 uPointer;
   uniform float uPointerStrength;
   varying vec3 vColor;
@@ -70,7 +72,12 @@ const vertexShader = /* glsl */ `
     vec3 mutedSource = mix(vec3(liftedLuma), aColor, 0.18);
     vec3 dustWarm = vec3(sourceLuma * 1.0, sourceLuma * 0.84, sourceLuma * 0.64);
     vColor = mix(mix(neutral, mutedSource, 0.55), dustWarm, p * 0.08);
-    vAlpha = 1.0 - p * 0.35;
+    // Light mode inverts the cloud into graphite. Lift the face source-side so
+    // its features become a readable dark form after that inversion.
+    vec3 faceContrast = max(vColor, vec3(0.72));
+    vColor = mix(vColor, faceContrast, uLightMode * aFaceWeight * 0.7);
+    float lightModeAlpha = mix(0.42, 1.0, aFaceWeight);
+    vAlpha = (1.0 - p * 0.35) * mix(1.0, lightModeAlpha, uLightMode);
   }
 `;
 
@@ -149,6 +156,7 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
   const positions: number[] = [];
   const colors: number[] = [];
   const seeds: number[] = [];
+  const faceWeights: number[] = [];
   const ratio = width / height;
 
   for (let y = 0; y < height; y += 1) {
@@ -163,6 +171,7 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
       const faceDistance =
         ((normalizedX - 0.515) / 0.205) ** 2 + ((normalizedY - 0.32) / 0.19) ** 2;
       const isFaceRegion = faceDistance < 1;
+      const faceWeight = Math.max(0, Math.min(1, 1 - faceDistance));
       const sampledLuminance = isFaceRegion ? Math.max(luminance, 0.045) : luminance;
       if (sampledLuminance < 0.02) continue;
 
@@ -182,6 +191,7 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
         isLiftedFacePixel ? sampledLuminance : data[i + 2] / 255,
       );
       seeds.push(seed);
+      faceWeights.push(faceWeight);
     }
   }
 
@@ -189,6 +199,7 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setAttribute("aColor", new Float32BufferAttribute(colors, 3));
   geometry.setAttribute("aSeed", new Float32BufferAttribute(seeds, 1));
+  geometry.setAttribute("aFaceWeight", new Float32BufferAttribute(faceWeights, 1));
 
   const material = new ShaderMaterial({
     vertexShader,
@@ -200,6 +211,7 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
       uProgress: { value: 0 },
       uScale: { value: 1 },
       uDpr: { value: 1 },
+      uLightMode: { value: document.documentElement.dataset.theme === "light" ? 1 : 0 },
       uPointer: { value: new Vector2(9, 9) },
       uPointerStrength: { value: 0 },
     },
@@ -335,6 +347,7 @@ export default function HeroPortraitCanvas({
       previous = now;
       const uniforms = parts.material.uniforms;
       uniforms.uTime.value = now / 1000;
+      uniforms.uLightMode.value = document.documentElement.dataset.theme === "light" ? 1 : 0;
       uniforms.uProgress.value = MathUtils.damp(
         uniforms.uProgress.value,
         reduceMotion ? 0 : progress.current,

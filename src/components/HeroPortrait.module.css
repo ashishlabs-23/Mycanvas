@@ -177,3 +177,17 @@
       );
   }
 }
+
+/* On paper screens, soften the high-frequency shirt texture so the face stays
+   the visual anchor. The stronger selector intentionally overrides the shared
+   mobile filter while preserving the light-theme inversion. */
+:global(html[data-theme="light"]) .canvasWrap {
+  opacity: 0.92;
+  filter:
+    invert(1)
+    grayscale(1)
+    contrast(1.55)
+    brightness(0.72)
+    drop-shadow(0 0 1px rgba(168, 112, 47, 0.28))
+    drop-shadow(0 0 12px rgba(86, 64, 35, 0.1));
+}
