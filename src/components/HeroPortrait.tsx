@@ -26,24 +26,19 @@ export function HeroPortrait() {
     }
   }, []);
 
-  // Wait for the first paint (and, where available, an idle slot) before pulling
-  // in the WebGL chunk.
+  // Wait briefly for the first paint before pulling in the WebGL chunk. A fixed,
+  // short delay is more predictable on mobile, where the hero must not remain
+  // blank while the browser is busy with startup work.
   useEffect(() => {
     if (!supported) return;
     let cancelled = false;
     const start = () => {
       if (!cancelled) setMounted(true);
     };
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(start, { timeout: 1200 })
-      : window.setTimeout(start, 400);
+    const idle = window.setTimeout(start, 300);
     return () => {
       cancelled = true;
-      if (window.cancelIdleCallback && typeof idle === "number") {
-        window.cancelIdleCallback(idle);
-      } else {
-        window.clearTimeout(idle as number);
-      }
+      window.clearTimeout(idle);
     };
   }, [supported]);
 

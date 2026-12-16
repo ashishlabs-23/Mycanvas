@@ -2,15 +2,18 @@ import { useEffect, useRef } from "react";
 import {
   BufferGeometry,
   Float32BufferAttribute,
+  Line,
+  LineDashedMaterial,
   MathUtils,
   OrthographicCamera,
   Points,
   Scene,
   ShaderMaterial,
+  Vector3,
   Vector2,
   WebGLRenderer,
 } from "three";
-import type { Points as PointsObject } from "three";
+import type { Line as LineObject, Points as PointsObject } from "three";
 import { useMotionReduced } from "../context/MotionPreference";
 
 const SOURCE = "/images/portrait-cloud.jpg";
@@ -92,6 +95,46 @@ type CloudParts = {
   material: ShaderMaterial;
   points: PointsObject;
 };
+
+/* Normalized against portrait-cloud.jpg. This is a quiet contour, not a
+   rectangular frame: it gives the face a readable boundary while leaving the
+   halftone texture as the primary treatment. */
+const FACE_CONTOUR = [
+  [0.43, 0.145],
+  [0.54, 0.13],
+  [0.64, 0.16],
+  [0.70, 0.23],
+  [0.71, 0.32],
+  [0.68, 0.40],
+  [0.62, 0.47],
+  [0.53, 0.505],
+  [0.44, 0.49],
+  [0.36, 0.43],
+  [0.32, 0.34],
+  [0.34, 0.24],
+  [0.39, 0.17],
+  [0.43, 0.145],
+] as const;
+
+function buildFaceContour(): LineObject {
+  const ratio = 760 / 1218;
+  const geometry = new BufferGeometry().setFromPoints(
+    FACE_CONTOUR.map(([x, y]) => new Vector3((x - 0.5) * ratio, 0.5 - y, 0.04)),
+  );
+  const material = new LineDashedMaterial({
+    color: 0xf3f0e9,
+    dashSize: 0.022,
+    gapSize: 0.018,
+    transparent: true,
+    opacity: 0.24,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const contour = new Line(geometry, material);
+  contour.computeLineDistances();
+  contour.renderOrder = 3;
+  return contour;
+}
 
 function buildCloud(image: HTMLImageElement, width: number): CloudParts {
   const height = Math.round((width * image.height) / image.width);
@@ -193,6 +236,8 @@ export default function HeroPortraitCanvas({
     camera.position.z = 3;
     const pointer = new Vector2(9, 9);
     const anchor = { height: 0, top: 0 };
+    const faceContour = buildFaceContour();
+    scene.add(faceContour);
     let parts: CloudParts | null = null;
     let active = true;
     let hovering = false;
@@ -255,7 +300,9 @@ export default function HeroPortraitCanvas({
         const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
         const modest = cores <= 4 || memory <= 4;
         const phone = window.innerWidth < 700;
-        const width = phone ? (modest ? 300 : 440) : modest ? 520 : 760;
+        // Keep the mobile first paint dependable: 320px preserves the halftone
+        // character while avoiding a long CPU-bound image read on mid-range phones.
+        const width = phone ? 320 : modest ? 520 : 760;
         parts = buildCloud(image, width);
         scene.add(parts.points);
         resize();
@@ -290,6 +337,11 @@ export default function HeroPortraitCanvas({
         3,
         delta,
       );
+      faceContour.scale.setScalar(scale);
+      faceContour.position.y = parts.points.position.y;
+      faceContour.rotation.y = parts.points.rotation.y;
+      (faceContour.material as LineDashedMaterial).opacity =
+        0.24 * (1 - Math.min(1, uniforms.uProgress.value * 1.15));
 
       const worldX = pointer.x * (camera.right - camera.left) / 2;
       const worldY = pointer.y;
@@ -325,6 +377,8 @@ export default function HeroPortraitCanvas({
         parts.geometry.dispose();
         parts.material.dispose();
       }
+      faceContour.geometry.dispose();
+      (faceContour.material as LineDashedMaterial).dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
