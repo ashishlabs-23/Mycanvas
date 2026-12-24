@@ -21,9 +21,9 @@ function Word({
   accent: boolean;
   children: string;
 }) {
-  // Never below ~45%: a reader who scrolls fast, or arrives mid-section from
-  // an anchor link, still sees readable text instead of grey-on-black.
-  const opacity = useTransform(progress, range, [0.45, 1]);
+  // Never below 50%: the reveal remains subtle while meeting WCAG AA contrast
+  // against the graphite background before the word reaches full strength.
+  const opacity = useTransform(progress, range, [0.5, 1]);
   return (
     <motion.span
       className={accent ? "accentText" : undefined}

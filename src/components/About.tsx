@@ -66,20 +66,20 @@ export function About() {
         </div>
 
         <Reveal>
-          <dl className={styles.glance} aria-label="At a glance">
+          <ul className={styles.glance} aria-label="At a glance">
             {glance.map((item) => (
-              <div key={item.label} className={styles.glanceItem}>
-                <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
+              <li key={item.label} className={styles.glanceItem}>
+                <span className={styles.glanceLabel}>{item.label}</span>
+                <span className={styles.glanceValue}>{item.value}</span>
+              </li>
             ))}
-            <div className={styles.glanceLink}>
-              <a href={site.github} target="_blank" rel="noreferrer noopener">
-                GitHub
-                <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" />
-              </a>
-            </div>
-          </dl>
+          </ul>
+          <div className={styles.glanceLink}>
+            <a href={site.github} target="_blank" rel="noreferrer noopener">
+              GitHub
+              <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" />
+            </a>
+          </div>
         </Reveal>
       </div>
     </section>

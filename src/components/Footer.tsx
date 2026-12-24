@@ -12,7 +12,7 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.brandBlock}>
-          <a href="#top" className={styles.brand} aria-label="Back to top">
+          <a href="#top" className={styles.brand} aria-label={`${site.name} — back to top`}>
             <Mark size={28} className={styles.mark} />
             <span>{site.name}</span>
           </a>

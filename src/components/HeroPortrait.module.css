@@ -50,13 +50,15 @@
 }
 
 :global(html[data-theme="light"]) .canvasWrap {
-  opacity: 0.92;
+  /* Keep the natural point silhouette, but make the existing face pixels read
+     as graphite on paper without adding a halo or synthetic face fill. */
+  opacity: 1;
   filter:
     invert(1)
-    grayscale(0.82)
-    sepia(0.08)
-    contrast(1.8)
-    brightness(0.58)
+    grayscale(0.78)
+    sepia(0.05)
+    contrast(2.15)
+    brightness(0.7)
     drop-shadow(0 0 1px rgba(168, 112, 47, 0.28))
     drop-shadow(0 0 12px rgba(86, 64, 35, 0.1));
 }
