@@ -2,21 +2,18 @@ import { useEffect, useRef } from "react";
 import {
   BufferGeometry,
   Float32BufferAttribute,
-  Line,
-  LineDashedMaterial,
   MathUtils,
   OrthographicCamera,
   Points,
   Scene,
   ShaderMaterial,
-  Vector3,
   Vector2,
   WebGLRenderer,
 } from "three";
-import type { Line as LineObject, Points as PointsObject } from "three";
+import type { Points as PointsObject } from "three";
 import { useMotionReduced } from "../context/MotionPreference";
 
-const SOURCE = "/images/portrait-cloud.jpg";
+const SOURCE = "/images/portrait-cloud-cropped.jpg";
 
 /**
  * The portrait is drawn as a focused Three.js point cloud. It deliberately uses
@@ -72,13 +69,12 @@ const vertexShader = /* glsl */ `
     vec3 mutedSource = mix(vec3(liftedLuma), aColor, 0.18);
     vec3 dustWarm = vec3(sourceLuma * 1.0, sourceLuma * 0.84, sourceLuma * 0.64);
     vColor = mix(mix(neutral, mutedSource, 0.55), dustWarm, p * 0.08);
-    // Light mode inverts the cloud into graphite. Lift the face source-side so
-    // its features become a readable dark form after that inversion.
-    // Lift facial midtones with a curve rather than a flat floor, preserving
-    // the tonal differences that describe the glasses, nose, cheeks, and jaw.
-    vec3 faceContrast = pow(clamp(vColor, 0.0, 1.0), vec3(0.52));
-    vColor = mix(vColor, faceContrast, uLightMode * aFaceWeight * 0.82);
-    float lightModeAlpha = mix(0.42, 1.0, aFaceWeight);
+    // Light mode inverts the cloud into graphite. Lift facial midtones with a
+    // curve rather than a flat floor, preserving the glasses, nose, cheeks,
+    // and jaw as separate tonal features.
+    vec3 faceContrast = pow(clamp(vColor, 0.0, 1.0), vec3(0.4));
+    vColor = mix(vColor, faceContrast, uLightMode * aFaceWeight);
+    float lightModeAlpha = mix(0.26, 1.0, aFaceWeight);
     vAlpha = (1.0 - p * 0.35) * mix(1.0, lightModeAlpha, uLightMode);
   }
 `;
@@ -105,46 +101,6 @@ type CloudParts = {
   points: PointsObject;
 };
 
-/* Normalized against portrait-cloud.jpg. This is a quiet contour, not a
-   rectangular frame: it gives the face a readable boundary while leaving the
-   halftone texture as the primary treatment. */
-const FACE_CONTOUR = [
-  [0.43, 0.145],
-  [0.54, 0.13],
-  [0.64, 0.16],
-  [0.70, 0.23],
-  [0.71, 0.32],
-  [0.68, 0.40],
-  [0.62, 0.47],
-  [0.53, 0.505],
-  [0.44, 0.49],
-  [0.36, 0.43],
-  [0.32, 0.34],
-  [0.34, 0.24],
-  [0.39, 0.17],
-  [0.43, 0.145],
-] as const;
-
-function buildFaceContour(): LineObject {
-  const ratio = 760 / 1218;
-  const geometry = new BufferGeometry().setFromPoints(
-    FACE_CONTOUR.map(([x, y]) => new Vector3((x - 0.5) * ratio, 0.5 - y, 0.04)),
-  );
-  const material = new LineDashedMaterial({
-    color: 0xf3f0e9,
-    dashSize: 0.022,
-    gapSize: 0.018,
-    transparent: true,
-    opacity: 0.24,
-    depthTest: false,
-    depthWrite: false,
-  });
-  const contour = new Line(geometry, material);
-  contour.computeLineDistances();
-  contour.renderOrder = 3;
-  return contour;
-}
-
 function buildCloud(image: HTMLImageElement, width: number): CloudParts {
   const height = Math.round((width * image.height) / image.width);
   const canvas = document.createElement("canvas");
@@ -167,14 +123,30 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
       const luminance = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
       const normalizedX = x / width;
       const normalizedY = y / height;
-      // The source has near-black facial midtones that disappear after the
-      // light-theme inversion. Give only the face ellipse a quiet minimum
-      // density; the surrounding background still keeps its natural threshold.
+      // Weight existing face pixels only. Do not synthesize a face-shaped fill:
+      // that would create an artificial oval against the natural silhouette.
+      // The source was cropped to x=130..760 and y=7..1218. In the cropped
+      // coordinate system the face center is approximately x=.444, y=.206;
+      // keeping this mask local prevents a synthetic oval or torso lift.
       const faceDistance =
-        ((normalizedX - 0.515) / 0.205) ** 2 + ((normalizedY - 0.32) / 0.19) ** 2;
-      const isFaceRegion = faceDistance < 1;
+        ((normalizedX - 0.444) / 0.247) ** 2 + ((normalizedY - 0.206) / 0.181) ** 2;
       const faceWeight = Math.max(0, Math.min(1, 1 - faceDistance));
-      const sampledLuminance = isFaceRegion ? Math.max(luminance, 0.045) : luminance;
+      let localContrast = 0;
+      if (faceDistance < 1) {
+        for (const [offsetX, offsetY] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const neighborX = Math.max(0, Math.min(width - 1, x + offsetX));
+          const neighborY = Math.max(0, Math.min(height - 1, y + offsetY));
+          const neighborIndex = (neighborY * width + neighborX) * 4;
+          const neighborLuminance =
+            (0.299 * data[neighborIndex] +
+              0.587 * data[neighborIndex + 1] +
+              0.114 * data[neighborIndex + 2]) /
+            255;
+          localContrast = Math.max(localContrast, Math.abs(luminance - neighborLuminance));
+        }
+      }
+      const isFeaturePixel = faceDistance < 1 && localContrast > 0.045;
+      const sampledLuminance = isFeaturePixel ? Math.max(luminance, 0.055) : luminance;
       if (sampledLuminance < 0.02) continue;
 
       const seed = ((127 * x + 311 * y) % 997) / 997;
@@ -184,13 +156,12 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
       positions.push(
         (x / width - 0.5) * ratio + jitterX,
         0.5 - y / height + jitterY,
-        0.025 * luminance,
+        0.025 * sampledLuminance,
       );
-      const isLiftedFacePixel = isFaceRegion && luminance < 0.045;
       colors.push(
-        isLiftedFacePixel ? sampledLuminance : data[i] / 255,
-        isLiftedFacePixel ? sampledLuminance : data[i + 1] / 255,
-        isLiftedFacePixel ? sampledLuminance : data[i + 2] / 255,
+        isFeaturePixel ? sampledLuminance : data[i] / 255,
+        isFeaturePixel ? sampledLuminance : data[i + 1] / 255,
+        isFeaturePixel ? sampledLuminance : data[i + 2] / 255,
       );
       seeds.push(seed);
       faceWeights.push(faceWeight);
@@ -264,8 +235,6 @@ export default function HeroPortraitCanvas({
     camera.position.z = 3;
     const pointer = new Vector2(9, 9);
     const anchor = { height: 0, top: 0 };
-    const faceContour = buildFaceContour();
-    scene.add(faceContour);
     let parts: CloudParts | null = null;
     let active = true;
     let hovering = false;
@@ -366,12 +335,6 @@ export default function HeroPortraitCanvas({
         3,
         delta,
       );
-      faceContour.scale.setScalar(scale);
-      faceContour.position.y = parts.points.position.y;
-      faceContour.rotation.y = parts.points.rotation.y;
-      (faceContour.material as LineDashedMaterial).opacity =
-        0.24 * (1 - Math.min(1, uniforms.uProgress.value * 1.15));
-
       const worldX = pointer.x * (camera.right - camera.left) / 2;
       const worldY = pointer.y;
       uniforms.uPointer.value.set(
@@ -406,8 +369,6 @@ export default function HeroPortraitCanvas({
         parts.geometry.dispose();
         parts.material.dispose();
       }
-      faceContour.geometry.dispose();
-      (faceContour.material as LineDashedMaterial).dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

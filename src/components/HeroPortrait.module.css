@@ -12,26 +12,9 @@
   position: absolute;
   top: 58px;
   left: calc(50% - 10px);
-  width: 660px;
-  aspect-ratio: 760 / 1218;
+  width: 600px;
+  aspect-ratio: 630 / 1211;
   transform: translateX(-50%);
-}
-
-/* A soft pool of light behind the head, so the dust has something to sit in. */
-.glow {
-  position: absolute;
-  top: 8%;
-  left: calc(50% - 10px);
-  width: min(58vw, 620px);
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(214, 165, 106, 0.09) 0%,
-    rgba(214, 165, 106, 0.03) 38%,
-    transparent 68%
-  );
-  pointer-events: none;
 }
 
 .posterImage {
@@ -44,11 +27,6 @@
 
 .posterHidden {
   opacity: 0.18;
-}
-
-/* Paper theme: the same cloud, inverted into graphite ink on cream. */
-:global(html[data-theme="light"]) .canvasWrap {
-  filter: invert(1) grayscale(1) contrast(2.25) brightness(0.42);
 }
 
 /* Paper theme: edges dissolve into cream, never into shadow. */
@@ -71,23 +49,16 @@
     );
 }
 
-:global(html[data-theme="light"]) .glow {
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(168, 112, 47, 0.1) 0%,
-    rgba(168, 112, 47, 0.04) 38%,
-    transparent 68%
-  );
-}
-
 :global(html[data-theme="light"]) .canvasWrap {
+  opacity: 0.92;
   filter:
     invert(1)
-    grayscale(1)
-    contrast(2.25)
-    brightness(0.42)
-    drop-shadow(0 0 1px rgba(168, 112, 47, 0.42))
-    drop-shadow(0 0 15px rgba(86, 64, 35, 0.14));
+    grayscale(0.82)
+    sepia(0.08)
+    contrast(1.8)
+    brightness(0.58)
+    drop-shadow(0 0 1px rgba(168, 112, 47, 0.28))
+    drop-shadow(0 0 12px rgba(86, 64, 35, 0.1));
 }
 
 .canvasWrap {
@@ -142,14 +113,14 @@
 @media (max-width: 1080px) {
   .poster {
     top: 60px;
-    width: 520px;
+    width: 470px;
   }
 }
 
 @media (max-width: 760px) {
   .poster {
     top: 108px;
-    width: min(76vw, 340px);
+    width: min(76vw, 300px);
   }
   /* Phones get fewer pixels per point, so the cloud reads heavier: pull it back. */
   .canvasWrap {
@@ -176,18 +147,4 @@
         var(--bg-deep) 100%
       );
   }
-}
-
-/* On paper screens, soften the high-frequency shirt texture so the face stays
-   the visual anchor. The stronger selector intentionally overrides the shared
-   mobile filter while preserving the light-theme inversion. */
-:global(html[data-theme="light"]) .canvasWrap {
-  opacity: 0.92;
-  filter:
-    invert(1)
-    grayscale(1)
-    contrast(1.55)
-    brightness(0.72)
-    drop-shadow(0 0 1px rgba(168, 112, 47, 0.28))
-    drop-shadow(0 0 12px rgba(86, 64, 35, 0.1));
 }

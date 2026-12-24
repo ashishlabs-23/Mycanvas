@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { useAppearance } from "../context/Appearance";
 import styles from "./HeroPortrait.module.css";
 
-const SOURCE = "/images/portrait-cloud.jpg";
+const SOURCE = "/images/portrait-cloud-cropped.jpg";
 
 /* The portrait renderer is non-critical. The photograph paints immediately; the
    focused Three.js point-cloud module is fetched only once the browser is idle. */
@@ -65,15 +65,13 @@ export function HeroPortrait() {
             className={styles.posterImage}
             src={SOURCE}
             alt=""
-            width={760}
-            height={1218}
+            width={630}
+            height={1211}
             fetchPriority="high"
             decoding="async"
           />
         ) : null}
       </div>
-
-      <div className={styles.glow} />
 
       {mounted ? (
         <div className={`${styles.canvasWrap} ${ready ? styles.canvasReady : ""}`}>
