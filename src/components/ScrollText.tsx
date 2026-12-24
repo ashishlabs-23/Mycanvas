@@ -21,9 +21,9 @@ function Word({
   accent: boolean;
   children: string;
 }) {
-  // Never below 50%: the reveal remains subtle while meeting WCAG AA contrast
-  // against the graphite background before the word reaches full strength.
-  const opacity = useTransform(progress, range, [0.5, 1]);
+  // Regular words stay above the WCAG AA floor; the warm accent needs a higher
+  // floor because blending it at 50% would reduce its contrast on graphite.
+  const opacity = useTransform(progress, range, [accent ? 0.7 : 0.5, 1]);
   return (
     <motion.span
       className={accent ? "accentText" : undefined}
