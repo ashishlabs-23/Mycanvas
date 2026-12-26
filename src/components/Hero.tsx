@@ -22,8 +22,6 @@ export function Hero() {
   });
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -110]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.1]);
-  // The footer line must not surface above the nav pill as the hero leaves.
-  const bottomOpacity = useTransform(scrollYProgress, [0, 0.06, 0.14], [1, 0.5, 0]);
   const frameY = useTransform(scrollYProgress, [0, 1], [0, -40]);
 
   const rise = (delay: number) =>
@@ -111,8 +109,9 @@ export function Hero() {
 
         <motion.div
           className={styles.bottom}
-          {...rise(0.72)}
-          style={reduceMotion ? undefined : { opacity: bottomOpacity }}
+          initial={reduceMotion ? false : { y: 22 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 1.05, delay: 0.72, ease: EASE }}
         >
           <a href="#about" className={styles.scroll} data-cursor="">
             <span className={styles.scrollLine} aria-hidden="true" />

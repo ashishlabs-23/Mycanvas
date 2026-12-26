@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
+import { useAppearance } from "../context/Appearance";
 import { useMotionReduced } from "../context/MotionPreference";
 
 interface ScrollTextProps {
@@ -21,13 +22,15 @@ function Word({
   accent: boolean;
   children: string;
 }) {
-  // Regular words stay above the WCAG AA floor; the warm accent needs a higher
-  // floor because blending it at 50% would reduce its contrast on graphite.
-  const opacity = useTransform(progress, range, [accent ? 0.7 : 0.5, 1]);
+  const { theme } = useAppearance();
+  // Paper needs more opaque ink than graphite needs opaque off-white. Accent
+  // words stay fully readable on paper instead of fading to a pale gold.
+  const floor = theme === "light" ? (accent ? 1 : 0.65) : (accent ? 0.7 : 0.5);
+  const opacity = useTransform(progress, range, [floor, 1]);
   return (
     <motion.span
       className={accent ? "accentText" : undefined}
-      style={{ opacity, display: "inline-block", marginRight: "0.26em" }}
+      style={{ opacity, display: "inline-block" }}
     >
       {children}
     </motion.span>
@@ -55,14 +58,16 @@ export function ScrollText({ text, accent, className }: ScrollTextProps) {
       {reduceMotion
         ? text
         : words.map((word, i) => (
-            <Word
-              key={`${word}-${i}`}
-              progress={scrollYProgress}
-              range={[i / words.length, (i + 1) / words.length]}
-              accent={Boolean(accent) && word.startsWith(accent as string)}
-            >
-              {word}
-            </Word>
+            <Fragment key={`${word}-${i}`}>
+              <Word
+                progress={scrollYProgress}
+                range={[i / words.length, (i + 1) / words.length]}
+                accent={Boolean(accent) && word.startsWith(accent as string)}
+              >
+                {word}
+              </Word>
+              {i < words.length - 1 ? " " : null}
+            </Fragment>
           ))}
     </p>
   );

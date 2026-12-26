@@ -101,7 +101,7 @@
   white-space: nowrap;
   font-size: 0.75rem;
   letter-spacing: 0.006em;
-  color: #d5d0c8;
+  color: var(--text-soft);
   transition:
     color var(--dur) var(--ease-out),
     background-color var(--dur) var(--ease-out);
@@ -112,14 +112,14 @@
 }
 
 .navLink:hover {
-  color: #fff5e5;
-  background: rgba(233, 227, 213, 0.063);
+  color: var(--text);
+  background: var(--accent-soft);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
 }
 
 .navLink[data-active] {
-  color: #fff5e5;
-  background: rgba(233, 227, 213, 0.063);
+  color: var(--text);
+  background: var(--accent-soft);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
 }
 
@@ -184,7 +184,7 @@
 }
 
 .cta:hover {
-  color: #fff6e8;
+  color: var(--text);
   background: linear-gradient(
     140deg,
     rgba(246, 238, 227, 0.26),
@@ -218,7 +218,7 @@
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  background: rgba(9, 11, 14, 0.97);
+  background: var(--bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   overflow-y: auto;

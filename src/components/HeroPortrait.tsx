@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { useAppearance } from "../context/Appearance";
 import styles from "./HeroPortrait.module.css";
 
-const SOURCE = "/images/portrait-cloud-cropped.jpg";
+const SOURCE = "/images/portrait-person.webp";
 
 /* The portrait renderer is non-critical. The photograph paints immediately; the
    focused Three.js point-cloud module is fetched only once the browser is idle. */

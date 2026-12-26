@@ -10,9 +10,9 @@
    The cloud is measured against it, so it lands exactly where the photo sat. */
 .poster {
   position: absolute;
-  top: 58px;
+  top: 88px;
   left: calc(50% - 10px);
-  width: 600px;
+  width: clamp(420px, calc(165svh - 990px), 600px);
   aspect-ratio: 630 / 1211;
   transform: translateX(-50%);
 }
@@ -50,17 +50,9 @@
 }
 
 :global(html[data-theme="light"]) .canvasWrap {
-  /* Keep the natural point silhouette, but make the existing face pixels read
-     as graphite on paper without adding a halo or synthetic face fill. */
-  opacity: 1;
-  filter:
-    invert(1)
-    grayscale(0.78)
-    sepia(0.05)
-    contrast(2.15)
-    brightness(0.7)
-    drop-shadow(0 0 1px rgba(168, 112, 47, 0.28))
-    drop-shadow(0 0 12px rgba(86, 64, 35, 0.1));
+  /* The shader emits warm graphite directly. Inversion would reverse the
+     glasses/skin relationship and extra shadows would blur facial features. */
+  filter: none;
 }
 
 .canvasWrap {
@@ -114,14 +106,14 @@
 
 @media (max-width: 1080px) {
   .poster {
-    top: 60px;
+    top: 172px;
     width: 470px;
   }
 }
 
 @media (max-width: 760px) {
   .poster {
-    top: 108px;
+    top: 174px;
     width: min(76vw, 300px);
   }
   /* Phones get fewer pixels per point, so the cloud reads heavier: pull it back. */
@@ -131,6 +123,10 @@
       contrast(1.04)
       drop-shadow(0 0 1px rgba(214, 165, 106, 0.38))
       drop-shadow(0 0 12px rgba(214, 165, 106, 0.12));
+  }
+
+  :global(html[data-theme="light"]) .canvasWrap {
+    filter: none;
   }
 
   .scrim {

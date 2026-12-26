@@ -13,7 +13,7 @@ import {
 import type { Points as PointsObject } from "three";
 import { useMotionReduced } from "../context/MotionPreference";
 
-const SOURCE = "/images/portrait-cloud-cropped.jpg";
+const SOURCE = "/images/portrait-person.webp";
 
 /**
  * The portrait is drawn as a focused Three.js point cloud. It deliberately uses
@@ -24,6 +24,7 @@ const vertexShader = /* glsl */ `
   attribute vec3 aColor;
   attribute float aSeed;
   attribute float aFaceWeight;
+  attribute float aCoverage;
   uniform float uTime;
   uniform float uProgress;
   uniform float uScale;
@@ -47,7 +48,8 @@ const vertexShader = /* glsl */ `
     vec3 pos = mix(position, target, p);
 
     float edge = smoothstep(0.18, 0.5, abs(position.x));
-    pos.x += sin(uTime * 0.3 + aSeed * 40.0) * 0.008 * (edge + p);
+    // A real silhouette stays still at rest; only the scroll dissolve frays it.
+    pos.x += sin(uTime * 0.3 + aSeed * 40.0) * 0.006 * p * (edge + p);
     pos.z += sin(aSeed * 64.0 + uTime * 0.2) * 0.015;
 
     vec2 delta = pos.xy - uPointer;
@@ -60,7 +62,8 @@ const vertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mv;
 
     float lum = dot(aColor, vec3(0.299, 0.587, 0.114));
-    gl_PointSize = (0.85 + lum * 0.35 + push * 1.6) * uDpr;
+    float pointSize = mix(0.85 + lum * 0.35, 1.25 + aFaceWeight * 0.3, uLightMode);
+    gl_PointSize = (pointSize + push * 1.6) * uDpr;
 
     vGlow = push;
     float sourceLuma = dot(aColor, vec3(0.299, 0.587, 0.114));
@@ -69,27 +72,37 @@ const vertexShader = /* glsl */ `
     vec3 mutedSource = mix(vec3(liftedLuma), aColor, 0.18);
     vec3 dustWarm = vec3(sourceLuma * 1.0, sourceLuma * 0.84, sourceLuma * 0.64);
     vColor = mix(mix(neutral, mutedSource, 0.55), dustWarm, p * 0.08);
-    // Light mode inverts the cloud into graphite. Lift facial midtones with a
-    // curve rather than a flat floor, preserving the glasses, nose, cheeks,
-    // and jaw as separate tonal features.
-    vec3 faceContrast = pow(clamp(vColor, 0.0, 1.0), vec3(0.4));
-    vColor = mix(vColor, faceContrast, uLightMode * aFaceWeight);
-    float lightModeAlpha = mix(0.26, 1.0, aFaceWeight);
-    vAlpha = (1.0 - p * 0.35) * mix(1.0, lightModeAlpha, uLightMode);
+    // Positive photographic tones on paper: dark glasses/hair stay dark,
+    // skin stays midtone, and the light shirt stays light. No CSS inversion.
+    float paperTone = smoothstep(0.035, 0.82, sourceLuma);
+    vec3 graphite = mix(vec3(0.08, 0.069, 0.055), vec3(0.59, 0.56, 0.51), paperTone);
+    vColor = mix(vColor, graphite, uLightMode);
+    float lightModeAlpha = mix(0.64, 0.98, aFaceWeight);
+    vAlpha = aCoverage * (1.0 - p * 0.35) * mix(1.0, lightModeAlpha, uLightMode);
   }
 `;
 
 const fragmentShader = /* glsl */ `
+  uniform float uLightMode;
   varying vec3 vColor;
   varying float vAlpha;
   varying float vGlow;
+
+  vec3 srgbToLinear(vec3 color) {
+    return mix(color / 12.92, pow((color + 0.055) / 1.055, vec3(2.4)),
+      step(vec3(0.04045), color));
+  }
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float alpha = smoothstep(0.5, 0.27, d) * vAlpha;
     if (alpha < 0.025) discard;
     vec3 tint = mix(vColor * 1.15, vec3(1.0, 0.76, 0.5) * 1.12, vGlow * 0.24);
-    gl_FragColor = vec4(tint, alpha);
+    tint = mix(tint, vColor, uLightMode);
+    // Source samples and the editorial palette are sRGB. Convert once to
+    // Three.js working space, then use its official display-output chunk.
+    gl_FragColor = vec4(srgbToLinear(clamp(tint, 0.0, 1.0)), alpha);
+    #include <colorspace_fragment>
   }
 `;
 
@@ -115,11 +128,16 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
   const colors: number[] = [];
   const seeds: number[] = [];
   const faceWeights: number[] = [];
+  const coverages: number[] = [];
   const ratio = width / height;
 
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const i = (y * width + x) * 4;
+      // Semantic person alpha, not brightness, decides whether a pixel belongs
+      // to the figure. Black hair and glasses are valid foreground pixels.
+      const coverage = data[i + 3] / 255;
+      if (coverage < 0.08) continue;
       const luminance = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
       const normalizedX = x / width;
       const normalizedY = y / height;
@@ -130,41 +148,29 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
       // keeping this mask local prevents a synthetic oval or torso lift.
       const faceDistance =
         ((normalizedX - 0.444) / 0.247) ** 2 + ((normalizedY - 0.206) / 0.181) ** 2;
-      const faceWeight = Math.max(0, Math.min(1, 1 - faceDistance));
-      let localContrast = 0;
-      if (faceDistance < 1) {
-        for (const [offsetX, offsetY] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-          const neighborX = Math.max(0, Math.min(width - 1, x + offsetX));
-          const neighborY = Math.max(0, Math.min(height - 1, y + offsetY));
-          const neighborIndex = (neighborY * width + neighborX) * 4;
-          const neighborLuminance =
-            (0.299 * data[neighborIndex] +
-              0.587 * data[neighborIndex + 1] +
-              0.114 * data[neighborIndex + 2]) /
-            255;
-          localContrast = Math.max(localContrast, Math.abs(luminance - neighborLuminance));
-        }
-      }
-      const isFeaturePixel = faceDistance < 1 && localContrast > 0.045;
-      const sampledLuminance = isFeaturePixel ? Math.max(luminance, 0.055) : luminance;
-      if (sampledLuminance < 0.02) continue;
+      // Fade the tonal priority below the jaw, not around an ellipse. This
+      // affects only sampled foreground points, so it cannot draw a halo.
+      const headWeight = 1 - MathUtils.smoothstep(normalizedY, 0.30, 0.43);
+      const faceWeight = Math.max(headWeight, Math.max(0, Math.min(1, 1 - faceDistance)));
 
       const seed = ((127 * x + 311 * y) % 997) / 997;
       const seedY = ((211 * x + 97 * y) % 991) / 991;
-      const jitterX = (seed - 0.5) * (ratio / width) * 0.7;
-      const jitterY = (seedY - 0.5) * (1 / height) * 0.7;
+      const jitter = 0.3 * coverage * coverage;
+      const jitterX = (seed - 0.5) * (ratio / width) * jitter;
+      const jitterY = (seedY - 0.5) * (1 / height) * jitter;
       positions.push(
         (x / width - 0.5) * ratio + jitterX,
         0.5 - y / height + jitterY,
-        0.025 * sampledLuminance,
+        0.025 * luminance,
       );
       colors.push(
-        isFeaturePixel ? sampledLuminance : data[i] / 255,
-        isFeaturePixel ? sampledLuminance : data[i + 1] / 255,
-        isFeaturePixel ? sampledLuminance : data[i + 2] / 255,
+        data[i] / 255,
+        data[i + 1] / 255,
+        data[i + 2] / 255,
       );
       seeds.push(seed);
       faceWeights.push(faceWeight);
+      coverages.push(coverage);
     }
   }
 
@@ -173,6 +179,7 @@ function buildCloud(image: HTMLImageElement, width: number): CloudParts {
   geometry.setAttribute("aColor", new Float32BufferAttribute(colors, 3));
   geometry.setAttribute("aSeed", new Float32BufferAttribute(seeds, 1));
   geometry.setAttribute("aFaceWeight", new Float32BufferAttribute(faceWeights, 1));
+  geometry.setAttribute("aCoverage", new Float32BufferAttribute(coverages, 1));
 
   const material = new ShaderMaterial({
     vertexShader,
@@ -299,7 +306,7 @@ export default function HeroPortraitCanvas({
         const phone = window.innerWidth < 700;
         // Keep the mobile first paint dependable: 320px preserves the halftone
         // character while avoiding a long CPU-bound image read on mid-range phones.
-        const width = phone ? 320 : modest ? 520 : 760;
+        const width = phone ? 320 : modest ? 520 : 630;
         parts = buildCloud(image, width);
         scene.add(parts.points);
         resize();
@@ -331,7 +338,7 @@ export default function HeroPortraitCanvas({
       parts.points.position.y = 1 - ((anchor.top + anchor.height / 2) * 2) / Math.max(host.clientHeight, 1);
       parts.points.rotation.y = MathUtils.damp(
         parts.points.rotation.y,
-        reduceMotion ? 0 : 0.015 * pointer.x,
+        reduceMotion || !hovering ? 0 : 0.015 * pointer.x,
         3,
         delta,
       );

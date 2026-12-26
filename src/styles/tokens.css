@@ -99,7 +99,7 @@
 
 /* ------------------------------------------------------------------
    Paper theme — same structure, warm cream ground and ink type.
-   The portrait is inverted into graphite dust by the hero styles.
+   The portrait shader emits positive-tone graphite directly.
    ------------------------------------------------------------------ */
 html[data-theme="light"] {
   --bg: #f2ede4;
@@ -108,12 +108,12 @@ html[data-theme="light"] {
   --bg-deep: #efe8db;
   --text: #17140f;
   --text-muted: #57524a;
-  --text-dim: #7d766a;
+  --text-dim: #62594d;
   --line: rgba(23, 20, 15, 0.14);
   --line-soft: rgba(23, 20, 15, 0.08);
   --line-strong: rgba(23, 20, 15, 0.3);
-  --accent: #a8702f;
-  --accent-bright: #8a5620;
+  --accent: #7f4c1c;
+  --accent-bright: #704419;
   --accent-dim: rgba(168, 112, 47, 0.55);
   --accent-soft: rgba(168, 112, 47, 0.12);
   --accent-wash: rgba(168, 112, 47, 0.05);
